@@ -18,3 +18,11 @@ data:
 
   SPRING_JPA_HIBERNATE_DDL_AUTO: update
   MANAGEMENT_HEALTH_MAIL_ENABLED: "false"
+
+  # Primary SMTP Server
+  SPRING_MAIL_HOST: smtp.gmail.com
+  SPRING_MAIL_PORT: "587"
+
+  # Secondary Fallback SMTP Server
+  SPRING_MAIL_SECONDARY_HOST: smtp.gmail.com
+  SPRING_MAIL_SECONDARY_PORT: "587"

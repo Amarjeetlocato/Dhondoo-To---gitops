@@ -21,6 +21,7 @@ spec:
                   - monitoring
                   - argocd
                   - database
+                  - database-dev
                   - messaging
                   - kube-system
   egress:
@@ -33,6 +34,7 @@ spec:
                 values:
                   - platform
                   - database
+                  - database-dev
                   - messaging
                   - monitoring
                   - argocd

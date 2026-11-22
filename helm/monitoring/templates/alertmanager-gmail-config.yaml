@@ -1,11 +1,11 @@
 apiVersion: monitoring.coreos.com/v1alpha1
 kind: AlertmanagerConfig
 metadata:
-  name: dhondoo-gmail-alerts
+  name: dhondoo-alerts
   namespace: {{ .Release.Namespace }}
 spec:
   route:
-    receiver: gmail
+    receiver: default-notifications
     groupBy:
       - alertname
       - namespace
@@ -14,7 +14,7 @@ spec:
     groupInterval: 2m
     repeatInterval: 2h
   receivers:
-    - name: gmail
+    - name: default-notifications
       emailConfigs:
         - to: dhondooto@gmail.com
           from: dhondooto@gmail.com
@@ -25,3 +25,17 @@ spec:
           authPassword:
             name: alertmanager-gmail-secret
             key: alertmanager-gmail-app-password
+      telegramConfigs:
+        - botToken:
+            name: alertmanager-telegram-secret
+            key: bot-token
+          chatId: {{ .Values.telegramChatId | default -1002938475621 }}
+          sendResolved: true
+          parseMode: HTML
+          message: |
+            {{`{{ if eq .Status "firing" }}🚨 <b>[ALERT FIRING] {{ .CommonLabels.alertname }}</b>{{ else }}✅ <b>[ALERT RESOLVED] {{ .CommonLabels.alertname }}</b>{{ end }}
+            <b>Service:</b> {{ .CommonLabels.app | default .CommonLabels.pod }}
+            <b>Namespace:</b> {{ .CommonLabels.namespace }}
+            <b>Severity:</b> {{ .CommonLabels.severity }}
+            <b>Summary:</b> {{ .CommonAnnotations.summary }}
+            <b>Description:</b> {{ .CommonAnnotations.description }}`}}
