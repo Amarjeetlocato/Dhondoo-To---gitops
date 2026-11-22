@@ -23,12 +23,12 @@ env:
   - name: KAFKA_USERNAME
     valueFrom:
       secretKeyRef:
-        name: order-service-kafka-secret
+        name: superuser-service-kafka-secret
         key: KAFKA_USERNAME
   - name: KAFKA_PASSWORD
     valueFrom:
       secretKeyRef:
-        name: order-service-kafka-secret
+        name: superuser-service-kafka-secret
         key: KAFKA_PASSWORD
   - name: SPRING_KAFKA_BOOTSTRAP_SERVERS
     value: "dhondoo-kafka-kafka-bootstrap.messaging.svc.cluster.local:9092"
