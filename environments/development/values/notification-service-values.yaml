@@ -5,7 +5,7 @@ springProfile: kubernetes
 timezone: UTC
 image:
   repository: whomaiamar/notification-service
-  tag: 6ed8dc969388068ae2ce6ac7f7c38d4faef6648a
+  tag: ff6052e9c12881c78a5ff4afdf7d94a4f0c557b6
   pullPolicy: Always
 service:
   type: ClusterIP
@@ -125,4 +125,4 @@ extraVolumeMounts:
     mountPath: /app/firebase-config.json
     subPath: firebase-config.json
 podAnnotations:
-  rollout-trigger: deploy-6ed8dc969388068ae2ce6ac7f7c38d4faef6648a-2026-11-22T18:52:20Z
+  rollout-trigger: deploy-ff6052e9c12881c78a5ff4afdf7d94a4f0c557b6-2026-11-22T18:54:54Z
