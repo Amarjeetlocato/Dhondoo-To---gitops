@@ -1,3 +1,5 @@
+telegramChatId: 5854272148
+
 kube-prometheus-stack:
 
   crds:
