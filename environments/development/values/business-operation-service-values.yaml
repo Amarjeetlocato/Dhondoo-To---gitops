@@ -1,5 +1,5 @@
 replicaCount: 1
-springProfile: development
+springProfile: kubernetes
 timezone: UTC
 env:
   - name: DB_URL
@@ -14,12 +14,22 @@ env:
       secretKeyRef:
         name: user-service-kafka-secret
         key: KAFKA_PASSWORD
+  - name: SPRING_KAFKA_BOOTSTRAP_SERVERS
+    value: "dhondoo-kafka-kafka-bootstrap.messaging.svc.cluster.local:9092"
   - name: SPRING_KAFKA_PROPERTIES_SECURITY_PROTOCOL
     value: SASL_PLAINTEXT
   - name: SPRING_KAFKA_PROPERTIES_SASL_MECHANISM
     value: SCRAM-SHA-512
   - name: SPRING_KAFKA_PROPERTIES_SASL_JAAS_CONFIG
     value: 'org.apache.kafka.common.security.scram.ScramLoginModule required username="$(KAFKA_USERNAME)" password="$(KAFKA_PASSWORD)";'
+  - name: POD_IP
+    valueFrom:
+      fieldRef:
+        fieldPath: status.podIP
+  - name: EUREKA_INSTANCE_IP_ADDRESS
+    value: "$(POD_IP)"
+  - name: EUREKA_INSTANCE_PREFER_IP_ADDRESS
+    value: "true"
 image:
   repository: whomaiamar/business-operation-service
   tag: 2d7fa7eba96ecf8b44be68292aaa1a6d3425e194
@@ -33,9 +43,9 @@ configMap:
   commonName: common-config
   existingName: business-operation-service-config
 secret:
-  enabled: false
+  enabled: true
   commonName: common-secret
-  existingName: shop-service-secret
+  existingName: business-operation-service-secret
 serviceAccount:
   create: true
 resources:
