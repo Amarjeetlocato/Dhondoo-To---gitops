@@ -29,7 +29,7 @@ spec:
         - botToken:
             name: alertmanager-telegram-secret
             key: bot-token
-          chatId: {{ .Values.telegramChatId | default 5854272148 }}
+          chatId: {{ int64 .Values.telegramChatId }}
           sendResolved: true
           parseMode: HTML
           message: |
