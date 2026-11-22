@@ -34,7 +34,7 @@ spec:
           parseMode: HTML
           message: |
             {{`{{ if eq .Status "firing" }}🚨 <b>[ALERT FIRING] {{ .CommonLabels.alertname }}</b>{{ else }}✅ <b>[ALERT RESOLVED] {{ .CommonLabels.alertname }}</b>{{ end }}
-            <b>Service:</b> {{ .CommonLabels.app | default .CommonLabels.pod }}
+            <b>Service:</b> {{ or .CommonLabels.app .CommonLabels.pod .CommonLabels.service "dhondoo-platform" }}
             <b>Namespace:</b> {{ .CommonLabels.namespace }}
             <b>Severity:</b> {{ .CommonLabels.severity }}
             <b>Summary:</b> {{ .CommonAnnotations.summary }}
