@@ -27,12 +27,6 @@ persistence:
   storageClass: ""
 
 
-mysql:
-  database: dhondoo
-  username: dhondoo
-  password: dhondoo123
-  rootPassword: root123
-
 existingSecret: mysql-secret
 
 probes:

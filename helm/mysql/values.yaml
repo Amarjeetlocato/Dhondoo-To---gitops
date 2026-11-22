@@ -6,11 +6,7 @@ image:
 service:
   type: ClusterIP
   port: 3306
-mysql:
-  rootPassword: root123
-  database: dhondoo
-  username: dhondoo
-  password: dhondoo123
+existingSecret: mysql-secret
 persistence:
   enabled: true
   accessMode: ReadWriteOnce

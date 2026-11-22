@@ -33,9 +33,13 @@ spec:
           ports:
             - containerPort: 3306
 
+          env:
+            - name: MYSQL_ROOT_HOST
+              value: "%"
+
           envFrom:
             - secretRef:
-                name: mysql-secret
+                name: {{ .Values.existingSecret | default "mysql-secret" }}
 
           volumeMounts:
             - name: mysql-storage
