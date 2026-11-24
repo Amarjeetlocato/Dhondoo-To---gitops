@@ -108,11 +108,16 @@ ingress:
       paths:
         - path: /
           pathType: Prefix
+    - host: api.dhondooto.com
+      paths:
+        - path: /
+          pathType: Prefix
 
   tls:
     - secretName: gateway-tls
       hosts:
         - api.dhondoo.in
+        - api.dhondooto.com
 
 probes:
   startup:
