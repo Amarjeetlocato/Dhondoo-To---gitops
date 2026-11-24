@@ -28,7 +28,7 @@ data:
 
   SPRING_CLOUD_GATEWAY_ROUTES_2_ID: Servicechat
   SPRING_CLOUD_GATEWAY_ROUTES_2_URI: "lb://SERVICECHAT"
-  SPRING_CLOUD_GATEWAY_ROUTES_2_PREDICATES_0: "Path=/api/chat/**,/ws-sockjs/info/**"
+  SPRING_CLOUD_GATEWAY_ROUTES_2_PREDICATES_0: "Path=/api/chat/**,/ws-sockjs/info/**,/ws-sockjs/**,/ws/**,/ws"
 
   SPRING_CLOUD_GATEWAY_ROUTES_3_ID: OrderService
   SPRING_CLOUD_GATEWAY_ROUTES_3_URI: "lb://ORDERSERVICE"
