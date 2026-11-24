@@ -5,7 +5,7 @@ springProfile: kubernetes
 timezone: UTC
 image:
   repository: whomaiamar/gateway
-  tag: c09e80ed46173054783680edc7fe5de9743d21ce
+  tag: 836385d7d3fc8362c6344c948177fac764ed7786
   pullPolicy: Always
 service:
   type: ClusterIP
@@ -112,4 +112,4 @@ lifecycle:
       - -c
       - sleep 5
 podAnnotations:
-  rollout-trigger: deploy-c09e80ed46173054783680edc7fe5de9743d21ce-2026-11-24T02:51:11Z
+  rollout-trigger: deploy-836385d7d3fc8362c6344c948177fac764ed7786-2026-11-24T05:02:55Z
