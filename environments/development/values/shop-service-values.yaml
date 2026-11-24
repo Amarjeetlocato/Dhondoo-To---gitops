@@ -5,7 +5,7 @@ springProfile: kubernetes
 timezone: UTC
 image:
   repository: whomaiamar/shop-service
-  tag: d79b804fd01e27780cc550bb2947b4b12a71b1b9
+  tag: b98dfe23dfcb082e550387dfb50287a77b27eab7
   pullPolicy: Always
 service:
   type: ClusterIP
@@ -98,4 +98,4 @@ lifecycle:
       - -c
       - sleep 5
 podAnnotations:
-  rollout-trigger: deploy-d79b804fd01e27780cc550bb2947b4b12a71b1b9-2026-11-23T13:16:41Z
+  rollout-trigger: deploy-b98dfe23dfcb082e550387dfb50287a77b27eab7-2026-11-24T04:16:02Z
