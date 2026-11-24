@@ -2,12 +2,12 @@
 #
 replicaCount: 1
 podAnnotations:
-  rollout-trigger: "jwt-secret-refresh-2026-11-03-v2"
+  rollout-trigger: "deploy-00d298a332a172fe22ba3a4faf86c6242a06b0ad-2026-11-22T18:47:00Z"
 springProfile: kubernetes
 timezone: UTC
 image:
   repository: whomaiamar/user-registry
-  tag: e1afa11a659cb4bf614f75c3e7e8efa942ee5e24
+  tag: 00d298a332a172fe22ba3a4faf86c6242a06b0ad
   pullPolicy: Always
 service:
   type: ClusterIP
