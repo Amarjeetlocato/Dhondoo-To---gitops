@@ -2,7 +2,7 @@ apiVersion: argoproj.io/v1alpha1
 kind: Application
 
 metadata:
-  name: chat-service
+  name: chat-service-dev
   namespace: argocd
 
 spec:
@@ -19,7 +19,7 @@ spec:
 
   destination:
     server: https://kubernetes.default.svc
-    namespace: platform
+    namespace: platform-dev
 
   syncPolicy:
     automated:

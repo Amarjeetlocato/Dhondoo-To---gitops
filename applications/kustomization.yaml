@@ -5,6 +5,7 @@ resources:
   - infrastructure.yaml
   - kafka-operator.yaml
   - platform.yaml
+  - platform-dev.yaml
   - monitoring.yaml
   - sealed-secrets.yaml
   - cert-manager.yaml

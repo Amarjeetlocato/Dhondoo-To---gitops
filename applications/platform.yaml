@@ -11,7 +11,7 @@ spec:
   source:
     repoURL: https://github.com/Amarjeetlocato/Dhondoo-To---gitops.git
     targetRevision: main
-    path: environments/development/applications
+    path: environments/production/applications
 
   destination:
     server: https://kubernetes.default.svc
