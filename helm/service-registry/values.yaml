@@ -9,7 +9,7 @@ image:
   repository: whomaiamar/service-registry
 
 
-  tag: "1.0.2"
+  tag: "1c1403db40bdc49be632a402f7b68662087383fe"
 
   pullPolicy: IfNotPresent
 

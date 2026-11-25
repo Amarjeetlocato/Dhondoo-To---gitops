@@ -2,7 +2,7 @@ replicaCount: 1
 
 image:
   repository: whomaiamar/superuser-service
-  tag: latest
+  tag: 1c1403db40bdc49be632a402f7b68662087383fe
   pullPolicy: IfNotPresent
 
 service:

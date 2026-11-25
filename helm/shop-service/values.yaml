@@ -2,7 +2,7 @@ replicaCount: 1
 
 image:
   repository: whomaiamar/shop-service
-  tag: latest
+  tag: e907a9858b2940ceb2a0f287e29358b11c1427c5
   pullPolicy: IfNotPresent
 
 service:

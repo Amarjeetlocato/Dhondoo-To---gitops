@@ -5,8 +5,6 @@ kind: Application
 metadata:
   name: superuser-service
   namespace: argocd
-  annotations:
-    argocd.argoproj.io/manifest-generate-paths: .
 spec:
   project: default
 

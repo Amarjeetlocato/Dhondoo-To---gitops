@@ -2,7 +2,7 @@ replicaCount: 1
 
 image:
   repository: whomaiamar/user-registry
-  tag: latest
+  tag: 00d298a332a172fe22ba3a4faf86c6242a06b0ad
   pullPolicy: IfNotPresent
 
 service:

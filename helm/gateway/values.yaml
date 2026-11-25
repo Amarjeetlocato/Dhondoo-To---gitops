@@ -8,7 +8,7 @@ image:
   repository: whomaiamar/gateway
   pullPolicy: Always
   # Overrides the image tag whose default is the chart appVersion.
-  tag: "1c1403db40bdc49be632a402f7b68662087383fe"
+  tag: "f028588b143b8c479921fa010a00fc4670e236be"
 
 imagePullSecrets: []
 nameOverride: ""
