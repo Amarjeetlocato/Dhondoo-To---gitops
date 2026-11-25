@@ -17,7 +17,6 @@ service:
 
 configMap:
   enabled: true
-  existingName: service-registry-config
   data:
     SPRING_APPLICATION_NAME: eureka
     SERVER_PORT: "8761"
