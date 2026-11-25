@@ -224,6 +224,16 @@ spec:
           - Create
 
       - resource:
+          type: topic
+          name: dev-
+          patternType: prefix
+        operations:
+          - Read
+          - Write
+          - Describe
+          - Create
+
+      - resource:
           type: group
           name: '*'
           patternType: literal

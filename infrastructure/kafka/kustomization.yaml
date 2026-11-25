@@ -26,3 +26,24 @@ resources:
   - kafka-topic-business-operation.yaml
   - kafka-topic-device-token.yaml
   - kafka-topic-follow.yaml
+  - kafka-topic-dev-billing.yaml
+  - kafka-topic-dev-business-operation.yaml
+  - kafka-topic-dev-business.yaml
+  - kafka-topic-dev-chat-notification.yaml
+  - kafka-topic-dev-chat.yaml
+  - kafka-topic-dev-customer-created.yaml
+  - kafka-topic-dev-customer.yaml
+  - kafka-topic-dev-device-token.yaml
+  - kafka-topic-dev-follow.yaml
+  - kafka-topic-dev-location-created.yaml
+  - kafka-topic-dev-location.yaml
+  - kafka-topic-dev-notification-topic.yaml
+  - kafka-topic-dev-notification.yaml
+  - kafka-topic-dev-order.yaml
+  - kafka-topic-dev-payment.yaml
+  - kafka-topic-dev-product.yaml
+  - kafka-topic-dev-reel.yaml
+  - kafka-topic-dev-service.yaml
+  - kafka-topic-dev-shop.yaml
+  - kafka-topic-dev-user-created.yaml
+  - kafka-topic-dev-user.yaml
