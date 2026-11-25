@@ -14,3 +14,4 @@ resources:
 
   - configmaps
   - secrets
+  - storage
