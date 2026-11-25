@@ -1,6 +1,6 @@
 # environments/production/values/service-registry-values.yaml
 
-replicaCount: 2
+replicaCount: 1
 
 springProfile: production
 timezone: UTC

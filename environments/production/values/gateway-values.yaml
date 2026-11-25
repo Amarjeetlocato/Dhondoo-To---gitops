@@ -1,6 +1,6 @@
 # environments/production/values/gateway-values.yaml
 
-replicaCount: 3
+replicaCount: 1
 
 springProfile: production
 timezone: UTC
