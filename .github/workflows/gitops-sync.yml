@@ -29,7 +29,6 @@ on:
         type: choice
         options:
           - development
-          - staging
           - production
 
 permissions:
