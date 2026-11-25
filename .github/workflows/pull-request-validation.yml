@@ -89,7 +89,6 @@ jobs:
       matrix:
         environment:
           - development
-          - staging
           - production
 
     steps:
