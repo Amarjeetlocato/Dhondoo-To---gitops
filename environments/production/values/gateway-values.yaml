@@ -63,7 +63,7 @@ resources:
     memory: 2Gi
 
 autoscaling:
-  enabled: true
+  enabled: false
   minReplicas: 3
   maxReplicas: 10
   targetCPUUtilizationPercentage: 70
@@ -91,7 +91,7 @@ autoscaling:
           periodSeconds: 60
 
 pdb:
-  enabled: true
+  enabled: false
   minAvailable: 2
 
 topologySpreadConstraints:
