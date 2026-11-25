@@ -33,7 +33,7 @@ serviceAccount:
 
 resources:
   requests:
-    cpu: 100m
+    cpu: 50m
     memory: 512Mi
   limits:
     cpu: 500m
@@ -133,8 +133,8 @@ lifecycle:
 strategy:
   type: RollingUpdate
   rollingUpdate:
-    maxUnavailable: 0
-    maxSurge: 1
+    maxUnavailable: 1
+    maxSurge: 0
 
 minReadySeconds: 10
 revisionHistoryLimit: 10
