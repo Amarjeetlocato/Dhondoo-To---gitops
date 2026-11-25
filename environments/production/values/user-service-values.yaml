@@ -6,8 +6,8 @@ springProfile: production
 timezone: UTC
 
 image:
-  repository: whomaiamar/user-service
-  tag: v1.0.0
+  repository: whomaiamar/user-registry
+  tag: 00d298a332a172fe22ba3a4faf86c6242a06b0ad
   pullPolicy: IfNotPresent
 
 service:
@@ -28,11 +28,11 @@ serviceAccount:
 
 resources:
   requests:
+    cpu: 100m
+    memory: 512Mi
+  limits:
     cpu: 500m
     memory: 1Gi
-  limits:
-    cpu: "2"
-    memory: 2Gi
 
 autoscaling:
   enabled: false

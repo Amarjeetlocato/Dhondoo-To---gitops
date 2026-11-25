@@ -7,7 +7,7 @@ timezone: UTC
 
 image:
   repository: whomaiamar/gateway
-  tag: v1.0.0
+  tag: f028588b143b8c479921fa010a00fc4670e236be
   pullPolicy: IfNotPresent
 
 service:
@@ -56,11 +56,11 @@ serviceAccount:
 
 resources:
   requests:
+    cpu: 100m
+    memory: 512Mi
+  limits:
     cpu: 500m
     memory: 1Gi
-  limits:
-    cpu: "2"
-    memory: 2Gi
 
 autoscaling:
   enabled: false
