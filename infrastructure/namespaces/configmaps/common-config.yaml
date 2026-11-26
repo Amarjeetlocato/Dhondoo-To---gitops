@@ -7,7 +7,7 @@ metadata:
 data:
   SPRING_PROFILES_ACTIVE: kubernetes
 
-  KAFKA_SERVERS: dhondoo-kafka-kafka-bootstrap.messaging.svc.cluster.local:9092
+  KAFKA_SERVERS: dhondoo-kafka-kafka-bootstrap.messaging.svc.cluster.local:9094
 
   EUREKA_SERVER: http://service-registry-service-registry.platform.svc.cluster.local:8761/eureka/
 
