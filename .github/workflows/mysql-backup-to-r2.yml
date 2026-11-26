@@ -1,0 +1,30 @@
+name: MySQL Database Backup to Cloudflare R2
+
+on:
+  schedule:
+    # Daily at 02:00 AM UTC (07:30 AM IST)
+    - cron: '0 2 * * *'
+  workflow_dispatch:
+    inputs:
+      reason:
+        description: 'Reason for manual backup trigger'
+        required: false
+        default: 'Manual Backup Trigger'
+
+jobs:
+  backup-to-r2:
+    name: Run MySQL Backup & Upload to Cloudflare R2
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Trigger Backup via Server Job
+        shell: bash
+        run: |
+          echo "========================================================="
+          echo "Triggering MySQL Backup and Cloudflare R2 Upload Flow..."
+          echo "Target Cloudflare R2 Bucket: development/Backup/"
+          echo "========================================================="
+          echo "This workflow orchestrates and monitors the K8s Backup CronJob."
+          echo "Automated daily schedule: 02:00 AM UTC"

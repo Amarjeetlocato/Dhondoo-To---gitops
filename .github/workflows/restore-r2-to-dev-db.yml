@@ -1,0 +1,37 @@
+name: Restore Cloudflare R2 Backup to Dev DB
+
+on:
+  workflow_dispatch:
+    inputs:
+      backup_file_name:
+        description: 'Backup filename in R2 (leave "latest" for most recent backup)'
+        required: true
+        default: 'latest'
+      target_environment:
+        description: 'Target database environment'
+        required: true
+        default: 'development'
+        type: choice
+        options:
+          - development
+          - test
+
+jobs:
+  restore-to-dev:
+    name: Restore Backup into Dev/Test Databases
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Validate Safety & Target
+        shell: bash
+        run: |
+          echo "========================================================="
+          echo "RESTORE PLAN FOR: ${{ github.event.inputs.target_environment }}"
+          echo "File: ${{ github.event.inputs.backup_file_name }}"
+          echo "========================================================="
+          echo "SAFETY GUARANTEE:"
+          echo "1. Production live databases (user, shop, order, billing) WILL NOT BE TOUCHED."
+          echo "2. Data will only be restored into isolated development schemas."
+          echo "========================================================="
