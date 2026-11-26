@@ -1,0 +1,151 @@
+name: Promote Service from Dev to Production (Manual Approval Gate)
+
+on:
+  workflow_dispatch:
+    inputs:
+      service:
+        description: "Select Microservice to Promote to Production"
+        required: true
+        type: choice
+        options:
+          - user-service
+          - shop-service
+          - order-service
+          - chat-service
+          - billing-service
+          - business-operation-service
+          - notification-service
+          - superuser-service
+          - gateway
+          - service-registry
+
+      custom_tag:
+        description: 'Optional: Specific Docker tag to deploy (Leave blank to promote current dev tag)'
+        required: false
+        default: ''
+
+      reason:
+        description: 'Reason / Release Notes for Production Deployment'
+        required: true
+        default: 'Verified in Dev, ready for Production'
+
+permissions:
+  contents: write
+
+jobs:
+  # =========================================================================
+  # STAGE 1: READ DEV TAG & PREPARE PROMOTION
+  # =========================================================================
+  prepare-promotion:
+    name: Prepare Promotion Candidate
+    runs-on: ubuntu-latest
+    outputs:
+      image_repo: ${{ steps.get-info.outputs.image_repo }}
+      target_tag: ${{ steps.get-info.outputs.target_tag }}
+      current_prod_tag: ${{ steps.get-info.outputs.current_prod_tag }}
+    steps:
+      - name: Checkout GitOps Repository
+        uses: actions/checkout@v4
+
+      - name: Install yq
+        uses: mikefarah/yq@v4.44.3
+        with:
+          cmd: yq
+
+      - name: Extract Image and Tags
+        id: get-info
+        shell: bash
+        run: |
+          SERVICE="${{ github.event.inputs.service }}"
+          DEV_FILE="environments/development/values/${SERVICE}-values.yaml"
+          PROD_FILE="environments/production/values/${SERVICE}-values.yaml"
+
+          IMAGE_REPO=$(yq '.image.repository' "$DEV_FILE")
+          DEV_TAG=$(yq '.image.tag' "$DEV_FILE")
+          PROD_TAG=$(yq '.image.tag' "$PROD_FILE")
+
+          if [ -n "${{ github.event.inputs.custom_tag }}" ]; then
+            TARGET_TAG="${{ github.event.inputs.custom_tag }}"
+          else
+            TARGET_TAG="$DEV_TAG"
+          fi
+
+          echo "image_repo=$IMAGE_REPO" >> "$GITHUB_OUTPUT"
+          echo "target_tag=$TARGET_TAG" >> "$GITHUB_OUTPUT"
+          echo "current_prod_tag=$PROD_TAG" >> "$GITHUB_OUTPUT"
+
+          echo "========================================================="
+          echo "Promotion Candidate:"
+          echo "Service:          $SERVICE"
+          echo "Image:            $IMAGE_REPO"
+          echo "Current Prod Tag: $PROD_TAG"
+          echo "New Prod Tag:     $TARGET_TAG"
+          echo "Reason:           ${{ github.event.inputs.reason }}"
+          echo "========================================================="
+
+  # =========================================================================
+  # STAGE 2: MANUAL APPROVAL GATE & PRODUCTION DEPLOYMENT
+  # =========================================================================
+  deploy-to-production:
+    name: Manual Approval Gate & Production Rollout
+    needs: prepare-promotion
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://api.dhondooto.com/actuator/health
+    steps:
+      - name: Checkout GitOps Repository
+        uses: actions/checkout@v4
+
+      - name: Install yq
+        uses: mikefarah/yq@v4.44.3
+        with:
+          cmd: yq
+
+      - name: Update Production Helm Values
+        shell: bash
+        run: |
+          SERVICE="${{ github.event.inputs.service }}"
+          PROD_FILE="environments/production/values/${SERVICE}-values.yaml"
+          TARGET_TAG="${{ needs.prepare-promotion.outputs.target_tag }}"
+          TIMESTAMP=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
+
+          echo "Promoting $SERVICE to tag $TARGET_TAG in Production..."
+          yq -i ".image.tag = \"$TARGET_TAG\"" "$PROD_FILE"
+          yq -i ".podAnnotations.rollout-trigger = \"deploy-$TARGET_TAG-$TIMESTAMP\"" "$PROD_FILE"
+
+          echo "Updated Production Helm values:"
+          cat "$PROD_FILE" | grep -A 5 "image:"
+
+      - name: Commit & Push to GitOps Main
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "Dhondoo Promotion Bot"
+          git config user.email "actions@github.com"
+
+          SERVICE="${{ github.event.inputs.service }}"
+          TARGET_TAG="${{ needs.prepare-promotion.outputs.target_tag }}"
+          PROD_FILE="environments/production/values/${SERVICE}-values.yaml"
+
+          git add "$PROD_FILE"
+          if git diff --cached --quiet; then
+            echo "Production is already on tag $TARGET_TAG."
+            exit 0
+          fi
+
+          git commit -m "promote(prod): deploy $SERVICE to $TARGET_TAG [Release: ${{ github.event.inputs.reason }}]"
+
+          for attempt in 1 2 3 4 5; do
+            echo "Push attempt: $attempt"
+            git fetch origin main
+            git rebase origin/main
+            if git push origin HEAD:main; then
+              echo "✅ Successfully promoted to Production! Argo CD will now execute zero-downtime rolling update."
+              exit 0
+            fi
+            sleep 3
+          done
+
+          echo "::error::Failed to push promotion commit."
+          exit 1
