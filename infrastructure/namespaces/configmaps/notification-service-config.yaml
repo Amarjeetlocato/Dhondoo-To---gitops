@@ -14,4 +14,6 @@ data:
 
   FIREBASE_CONFIG_PATH: /app/firebase-config.json
 
-  APP_ENV: development
+  EUREKA_SERVER_URL: http://service-registry-service-registry.platform.svc.cluster.local:8761/eureka/
+
+  APP_ENV: production
