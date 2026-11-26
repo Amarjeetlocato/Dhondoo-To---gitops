@@ -16,18 +16,50 @@ MYSQL_PASS=$(kubectl get secret mysql-secret -n database-dev -o jsonpath='{.data
 
 # 2. Cloudflare R2 se latest backup download karein
 echo "[*] Fetching latest backup from Cloudflare R2 bucket: ${R2_BUCKET}/Backup/ ..."
-RESTORE_POD="r2-restore-runner"
-kubectl delete pod $RESTORE_POD -n database-dev --ignore-not-found >/dev/null 2>&1
+RESTORE_JOB="r2-restore-job"
+kubectl delete job $RESTORE_JOB -n database-dev --ignore-not-found >/dev/null 2>&1
 
-kubectl run $RESTORE_POD --restart=Never --image=amazon/aws-cli:latest -n database-dev \
-  --env="AWS_ACCESS_KEY_ID=${R2_KEY}" \
-  --env="AWS_SECRET_ACCESS_KEY=${R2_SECRET}" \
-  --env="AWS_DEFAULT_REGION=auto" \
-  --overrides='{"spec":{"volumes":[{"name":"data","hostPath":{"path":"/root"}}],"containers":[{"name":"down","image":"amazon/aws-cli:latest","command":["/bin/sh","-c","ENDPOINT=https://'${R2_ACCOUNT}'.r2.cloudflarestorage.com && LATEST=$(aws --endpoint-url $ENDPOINT s3 ls s3://'${R2_BUCKET}'/Backup/ | sort | tail -n 1 | awk \"{print \$4}\") && echo Downloading $LATEST... && aws --endpoint-url $ENDPOINT s3 cp s3://'${R2_BUCKET}'/Backup/$LATEST /root/dev_restore.sql.gz"],"volumeMounts":[{"name":"data","mountPath":"/root"}]}]}}' >/dev/null 2>&1
+cat << EOF_JOB | kubectl apply -f -
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: ${RESTORE_JOB}
+  namespace: database-dev
+spec:
+  template:
+    spec:
+      restartPolicy: Never
+      volumes:
+        - name: host-root
+          hostPath:
+            path: /root
+      containers:
+        - name: downloader
+          image: amazon/aws-cli:latest
+          envFrom:
+            - secretRef:
+                name: common-secret
+          volumeMounts:
+            - name: host-root
+              mountPath: /target
+          command:
+            - /bin/sh
+            - -c
+            - |
+              ENDPOINT="https://\${CLOUDFLARE_R2_ACCOUNT_ID}.r2.cloudflarestorage.com"
+              export AWS_ACCESS_KEY_ID="\${CLOUDFLARE_R2_ACCESS_KEY_ID}"
+              export AWS_SECRET_ACCESS_KEY="\${CLOUDFLARE_R2_SECRET_ACCESS_KEY}"
+              export AWS_DEFAULT_REGION="auto"
 
-echo "[*] Waiting for R2 download to complete..."
-sleep 15
-kubectl delete pod $RESTORE_POD -n database-dev --ignore-not-found >/dev/null 2>&1
+              LATEST=\$(aws --endpoint-url "\$ENDPOINT" s3 ls "s3://\${CLOUDFLARE_R2_BUCKET_NAME}/Backup/" | sort | tail -n 1 | awk '{print \$4}')
+              echo "Downloading latest backup: \$LATEST ..."
+              aws --endpoint-url "\$ENDPOINT" s3 cp "s3://\${CLOUDFLARE_R2_BUCKET_NAME}/Backup/\$LATEST" /target/dev_restore.sql.gz
+              echo "Download completed successfully!"
+EOF_JOB
+
+echo "[*] Waiting for download to finish..."
+kubectl wait --for=condition=complete job/${RESTORE_JOB} -n database-dev --timeout=90s
+kubectl delete job ${RESTORE_JOB} -n database-dev >/dev/null 2>&1
 
 # 3. Unzip
 echo "[*] Unzipping /root/dev_restore.sql.gz ..."
