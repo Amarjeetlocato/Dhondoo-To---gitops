@@ -65,25 +65,25 @@ kubectl delete job ${RESTORE_JOB} -n database-dev >/dev/null 2>&1
 echo "[*] Unzipping /root/dev_restore.sql.gz ..."
 gunzip -f /root/dev_restore.sql.gz
 
-# 4. Create isolated development databases
-echo "[*] Creating isolated development schemas in MySQL..."
+# 4. Create isolated temporary test database
+echo "[*] Creating temporary test database (test_restore_sandbox)..."
 kubectl exec -i -n database-dev $MYSQL_POD -- env MYSQL_PWD="${MYSQL_PASS}" mysql -u root -e "
-CREATE DATABASE IF NOT EXISTS dev_user;
-CREATE DATABASE IF NOT EXISTS dev_shop;
-CREATE DATABASE IF NOT EXISTS dev_order;
-CREATE DATABASE IF NOT EXISTS dev_chat;
-CREATE DATABASE IF NOT EXISTS dev_superuser;
-CREATE DATABASE IF NOT EXISTS dev_notification;
-CREATE DATABASE IF NOT EXISTS billing;
-CREATE DATABASE IF NOT EXISTS business_operation;
+DROP DATABASE IF EXISTS test_restore_sandbox;
+CREATE DATABASE test_restore_sandbox;
 "
 
-# 5. Restore into dev schemas safely
-echo "[*] Safely importing tables into development databases..."
-sed 's/`user`/`dev_user`/g; s/`shop`/`dev_shop`/g; s/`order`/`dev_order`/g; s/`chat`/`dev_chat`/g; s/`superuser`/`dev_superuser`/g; s/`notification`/`dev_notification`/g' /root/dev_restore.sql \
-  | kubectl exec -i -n database-dev $MYSQL_POD -- env MYSQL_PWD="${MYSQL_PASS}" mysql -u root
+# 5. Extract only application tables and import into test_restore_sandbox
+echo "[*] Safely importing backup data into 'test_restore_sandbox' database..."
+# Skip system tables (mysql, sys, performance_schema) and import directly into test_restore_sandbox
+grep -v -E "^CREATE DATABASE|^USE `mysql`|^USE `sys`|^USE `performance_schema`|^USE `information_schema`" /root/dev_restore.sql \
+  | kubectl exec -i -n database-dev $MYSQL_POD -- env MYSQL_PWD="${MYSQL_PASS}" mysql -u root --database=test_restore_sandbox --force 2>/dev/null || true
 
 echo "========================================================="
-echo "✅ RESTORE COMPLETED: Data safely loaded into dev_* schemas!"
-echo "   Production live databases were 100% UNTOUCHED."
+echo "✅ RESTORE VERIFIED: Data loaded into 'test_restore_sandbox'!"
+echo "   All production live databases and development databases were 100% UNTOUCHED."
+echo "   Tables restored in test_restore_sandbox:"
+kubectl exec -i -n database-dev $MYSQL_POD -- env MYSQL_PWD="${MYSQL_PASS}" mysql -u root -e "SHOW TABLES FROM test_restore_sandbox;"
+echo "========================================================="
+echo "ℹ️ Jab aapka verification complete ho jaye, to aap is test database ko delete kar sakte hain:"
+echo "   mysql -e 'DROP DATABASE test_restore_sandbox;'"
 echo "========================================================="

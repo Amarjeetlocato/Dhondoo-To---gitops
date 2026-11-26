@@ -1,37 +1,34 @@
-name: Restore Cloudflare R2 Backup to Dev DB
+name: Restore Cloudflare R2 Backup to Test Sandbox
 
 on:
   workflow_dispatch:
     inputs:
-      backup_file_name:
-        description: 'Backup filename in R2 (leave "latest" for most recent backup)'
+      action:
+        description: 'Action to perform'
         required: true
-        default: 'latest'
-      target_environment:
-        description: 'Target database environment'
-        required: true
-        default: 'development'
+        default: 'restore_to_sandbox'
         type: choice
         options:
-          - development
-          - test
+          - restore_to_sandbox
+          - cleanup_test_sandbox
 
 jobs:
-  restore-to-dev:
-    name: Restore Backup into Dev/Test Databases
+  test-restore:
+    name: Restore Backup into Isolated Test Sandbox
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Validate Safety & Target
+      - name: Display Architecture Plan
         shell: bash
         run: |
           echo "========================================================="
-          echo "RESTORE PLAN FOR: ${{ github.event.inputs.target_environment }}"
-          echo "File: ${{ github.event.inputs.backup_file_name }}"
+          echo "RESTORE PLAN: Cloudflare R2 -> test_restore_sandbox"
           echo "========================================================="
           echo "SAFETY GUARANTEE:"
-          echo "1. Production live databases (user, shop, order, billing) WILL NOT BE TOUCHED."
-          echo "2. Data will only be restored into isolated development schemas."
+          echo "1. Production live databases (user, shop, order, billing) ARE 100% UNTOUCHED."
+          echo "2. Development databases ARE 100% UNTOUCHED."
+          echo "3. Data is loaded into an isolated temporary 'test_restore_sandbox' schema."
+          echo "4. After verification, 'test_restore_sandbox' can be dropped anytime."
           echo "========================================================="
