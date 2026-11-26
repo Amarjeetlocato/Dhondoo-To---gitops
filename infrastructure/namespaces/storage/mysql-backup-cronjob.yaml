@@ -37,6 +37,8 @@ spec:
               envFrom:
                 - secretRef:
                     name: mysql-secret
+                - secretRef:
+                    name: common-secret
               volumeMounts:
                 - name: backup-storage
                   mountPath: /backups
@@ -113,7 +115,39 @@ spec:
                   BACKUP_SIZE=$(ls -lh "$BACKUP_FILE" | awk '{print $5}')
                   echo "✅ Backup successfully created and verified: ${BACKUP_FILE} (Size: ${BACKUP_SIZE})"
 
-                  echo "Pruning backups older than 7 days..."
+                  # =========================================================
+                  # CLOUDFLARE R2 UPLOAD (Offsite Backup)
+                  # =========================================================
+                  if [ -n "${CLOUDFLARE_R2_ACCESS_KEY_ID:-}" ] && [ -n "${CLOUDFLARE_R2_SECRET_ACCESS_KEY:-}" ] && [ -n "${CLOUDFLARE_R2_ACCOUNT_ID:-}" ] && [ -n "${CLOUDFLARE_R2_BUCKET_NAME:-}" ]; then
+                    echo "========================================================="
+                    echo "Uploading backup to Cloudflare R2 bucket: ${CLOUDFLARE_R2_BUCKET_NAME}/backup/"
+                    echo "========================================================="
+                    
+                    if ! command -v aws >/dev/null 2>&1; then
+                      echo "Installing lightweight AWS CLI for R2 upload..."
+                      apt-get update -qq && apt-get install -y -qq awscli >/dev/null 2>&1 || true
+                    fi
+
+                    if command -v aws >/dev/null 2>&1; then
+                      R2_ENDPOINT="https://${CLOUDFLARE_R2_ACCOUNT_ID}.r2.cloudflarestorage.com"
+                      export AWS_ACCESS_KEY_ID="${CLOUDFLARE_R2_ACCESS_KEY_ID}"
+                      export AWS_SECRET_ACCESS_KEY="${CLOUDFLARE_R2_SECRET_ACCESS_KEY}"
+                      export AWS_DEFAULT_REGION="auto"
+
+                      FILE_NAME=$(basename "$BACKUP_FILE")
+                      aws --endpoint-url "$R2_ENDPOINT" s3 cp "$BACKUP_FILE" "s3://${CLOUDFLARE_R2_BUCKET_NAME}/backup/${FILE_NAME}"
+                      echo "✅ Cloudflare R2 upload SUCCESSFUL: s3://${CLOUDFLARE_R2_BUCKET_NAME}/backup/${FILE_NAME}"
+
+                      echo "Listing recent backups in Cloudflare R2 /backup/ folder:"
+                      aws --endpoint-url "$R2_ENDPOINT" s3 ls "s3://${CLOUDFLARE_R2_BUCKET_NAME}/backup/" || true
+                    else
+                      echo "⚠️ Warning: aws-cli could not be installed, skipping R2 upload for this run."
+                    fi
+                  else
+                    echo "ℹ️ Cloudflare R2 credentials not found in environment, skipping R2 upload."
+                  fi
+
+                  echo "Pruning backups older than 7 days from local disk..."
                   find /backups -type f -name 'dhondoo_db_backup_*.sql.gz' -mtime +7 -exec rm -v {} \; || true
 
                   echo "Current persistent backups on disk:"
