@@ -60,19 +60,19 @@ autoscaling:
 pdb:
   enabled: false
 ingress:
-  enabled: true
+  enabled: false
   className: traefik
   annotations:
     cert-manager.io/cluster-issuer: letsencrypt-prod
   hosts:
-    - host: api.dhondooto.com
+    - host: dev-api.dhondooto.com
       paths:
         - path: /
           pathType: Prefix
   tls:
-    - secretName: api-dhondooto-tls
+    - secretName: dev-api-dhondooto-tls
       hosts:
-        - api.dhondooto.com
+        - dev-api.dhondooto.com
 topologySpreadConstraints:
   enabled: false
 podAntiAffinity:

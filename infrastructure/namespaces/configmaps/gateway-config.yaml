@@ -7,6 +7,7 @@ data:
   SPRING_APPLICATION_NAME: gateway
   SERVER_PORT: "8079"
   SERVER_ADDRESS: "0.0.0.0"
+  FRONTEND_URL: "https://dhondooto.com,https://www.dhondooto.com"
 
   EUREKA_SERVER: "http://service-registry-service-registry.platform.svc.cluster.local:8761/eureka/"
 

@@ -23,6 +23,7 @@ configMap:
     SERVER_PORT: "8079"
     SERVER_ADDRESS: "0.0.0.0"
     SPRING_PROFILES_ACTIVE: production
+    FRONTEND_URL: "https://dhondooto.com,https://www.dhondooto.com"
     EUREKA_SERVER: "http://service-registry-service-registry.platform.svc.cluster.local:8761/eureka/"
     EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE: "http://service-registry-service-registry.platform.svc.cluster.local:8761/eureka/"
     EUREKA_CLIENT_REGISTER_WITH_EUREKA: "true"
@@ -108,26 +109,28 @@ podAntiAffinity:
 
 ingress:
   enabled: true
-  className: nginx
+  className: traefik
 
   annotations:
     cert-manager.io/cluster-issuer: letsencrypt-prod
 
   hosts:
-    - host: api.dhondoo.in
+    - host: api.dhondooto.com
       paths:
         - path: /
           pathType: Prefix
-    - host: api.dhondooto.com
+    - host: api.dhondoo.in
       paths:
         - path: /
           pathType: Prefix
 
   tls:
-    - secretName: gateway-tls
+    - secretName: api-dhondooto-tls
+      hosts:
+        - api.dhondooto.com
+    - secretName: api-dhondoo-in-tls
       hosts:
         - api.dhondoo.in
-        - api.dhondooto.com
 
 probes:
   startup:
