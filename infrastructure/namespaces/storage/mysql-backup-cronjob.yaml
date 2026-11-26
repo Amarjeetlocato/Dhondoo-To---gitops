@@ -33,7 +33,7 @@ spec:
                 claimName: mysql-backup-pvc
           containers:
             - name: mysql-backup
-              image: amazon/aws-cli:latest
+              image: mysql:8.0
               envFrom:
                 - secretRef:
                     name: mysql-secret
@@ -47,13 +47,6 @@ spec:
                 - -c
                 - |
                   set -euo pipefail
-
-                  # Ensure mysql-client is installed if missing
-                  if ! command -v mysqldump >/dev/null 2>&1; then
-                    echo "Installing mysql-client..."
-                    yum install -y mysql >/dev/null 2>&1 || dnf install -y mysql >/dev/null 2>&1 || apk add --no-cache mysql-client >/dev/null 2>&1 || (apt-get update -qq && apt-get install -y -qq default-mysql-client >/dev/null 2>&1)
-                  fi
-
                   TIMESTAMP=$(date +%Y%m%d_%H%M%S)
                   BACKUP_FILE="/backups/dhondoo_db_backup_${TIMESTAMP}.sql.gz"
                   MYSQL_HOST="mysql.database-dev.svc.cluster.local"
@@ -129,6 +122,13 @@ spec:
                     echo "========================================================="
                     echo "Uploading backup to Cloudflare R2 bucket: ${CLOUDFLARE_R2_BUCKET_NAME}/Backup/"
                     echo "========================================================="
+
+                    # Ensure python3 & awscli are available
+                    if ! command -v aws >/dev/null 2>&1; then
+                      echo "Installing awscli via pip..."
+                      microdnf install -y python3-pip >/dev/null 2>&1 || apt-get update -qq && apt-get install -y -qq python3-pip >/dev/null 2>&1 || true
+                      pip3 install --quiet --no-cache-dir awscli >/dev/null 2>&1 || true
+                    fi
 
                     R2_ENDPOINT="https://${CLOUDFLARE_R2_ACCOUNT_ID}.r2.cloudflarestorage.com"
                     export AWS_ACCESS_KEY_ID="${CLOUDFLARE_R2_ACCESS_KEY_ID}"

@@ -244,3 +244,19 @@ spec:
           annotations:
             summary: "MySQL Database Pod Down or Unready"
             description: "MySQL database pod in database-dev namespace is unready or unreachable."
+
+        - alert: DhondooMySQLBackupFailed
+
+          expr: |
+            kube_job_status_failed{namespace="database-dev", job_name=~"mysql-daily-backup.*"} > 0
+
+          for: 1m
+
+          labels:
+            severity: critical
+            team: dhondoo
+            namespace: database-dev
+
+          annotations:
+            summary: "🚨 MySQL Daily Backup Job FAILED"
+            description: "MySQL automated daily backup job in database-dev failed to create local backup or failed to upload to Cloudflare R2! Check backup logs immediately."
