@@ -8,4 +8,5 @@ data:
   SERVER_PORT: "8090"
   SERVER_ADDRESS: "0.0.0.0"
   EUREKA_SERVER: "http://service-registry-service-registry.platform.svc.cluster.local:8761/eureka/"
+  EUREKA_CLIENT_REGISTER_WITH_EUREKA: "true"
   DB_URL: jdbc:mysql://mysql.database-dev.svc.cluster.local:3306/business_operation_db
