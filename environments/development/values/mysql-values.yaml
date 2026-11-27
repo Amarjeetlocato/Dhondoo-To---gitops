@@ -1,6 +1,6 @@
 # environments/development/values/mysql-values.yaml
 
-replicaCount: 0
+replicaCount: 1
 image:
   repository: mysql
   tag: "8.0-debian"

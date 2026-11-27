@@ -1,6 +1,6 @@
 # environments/development/values/user-service-values.yaml
 #
-replicaCount: 0
+replicaCount: 1
 podAnnotations:
   rollout-trigger: "deploy-c6e922e8f41d349e7486afe6b5d617539799d3d5-2026-11-25T15:55:14Z"
 springProfile: kubernetes

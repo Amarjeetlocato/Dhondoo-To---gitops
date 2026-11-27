@@ -1,6 +1,6 @@
 # environments/development/values/kafka-values.yaml
 
-replicaCount: 0
+replicaCount: 1
 image:
   repository: apache/kafka
   tag: "3.8.1"
