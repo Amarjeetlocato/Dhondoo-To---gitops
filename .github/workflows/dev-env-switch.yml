@@ -1,0 +1,91 @@
+name: Dev Environment Power Switch (On / Off)
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: 'Power Action for Development Environment'
+        required: true
+        default: 'START (Scale to 1)'
+        type: choice
+        options:
+          - 'START (Scale to 1)'
+          - 'STOP (Scale to 0 - Save Resources)'
+
+permissions:
+  contents: write
+
+jobs:
+  switch-dev-environment:
+    name: Switch Dev Environment
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout GitOps Repository (development branch)
+        uses: actions/checkout@v4
+        with:
+          ref: development
+          fetch-depth: 0
+
+      - name: Install yq
+        uses: mikefarah/yq@v4.44.3
+        with:
+          cmd: yq
+
+      - name: Apply Scale Action
+        shell: bash
+        run: |
+          ACTION="${{ github.event.inputs.action }}"
+          echo "=========================================================="
+          echo "Processing Action: $ACTION"
+          echo "=========================================================="
+
+          TARGET_REPLICAS=0
+          if [[ "$ACTION" == *"START"* ]]; then
+            TARGET_REPLICAS=1
+            STATE_DESC="🚀 STARTED (1 Replica per service)"
+          else
+            TARGET_REPLICAS=0
+            STATE_DESC="💤 STOPPED (0 Replicas - RAM & CPU freed)"
+          fi
+
+          echo "Setting replicaCount = $TARGET_REPLICAS for all development microservices..."
+
+          for file in environments/development/values/*-values.yaml; do
+            if [ -f "$file" ]; then
+              echo "Updating $file -> replicaCount: $TARGET_REPLICAS"
+              yq -i ".replicaCount = $TARGET_REPLICAS" "$file"
+            fi
+          done
+
+          git config user.name "Dhondoo Power Switch Bot"
+          git config user.email "actions@github.com"
+
+          git add environments/development/values/
+          if git diff --cached --quiet; then
+            echo "No change in replicaCount required (already set)."
+            exit 0
+          fi
+
+          git commit -m "ci(dev-env): power switch $ACTION (replicas=$TARGET_REPLICAS)"
+
+          echo "Pushing changes to GitOps 'development' branch..."
+          git push origin development
+
+          echo "=========================================================="
+          echo "✅ Dev Environment switch successfully executed!"
+          echo "New State: $STATE_DESC"
+          echo "ArgoCD will now sync development pods automatically."
+          echo "=========================================================="
+
+          cat << EOF >> $GITHUB_STEP_SUMMARY
+          # ⚡ Dev Environment Switch Report
+
+          | Property | Status |
+          |---|---|
+          | **Action** | **$ACTION** |
+          | **Replicas** | \`$TARGET_REPLICAS\` |
+          | **State** | **$STATE_DESC** |
+          | **Branch** | \`development\` |
+          | **Target Namespace** | \`platform-dev\` |
+          EOF
