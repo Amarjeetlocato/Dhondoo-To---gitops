@@ -112,11 +112,6 @@ jobs:
     needs: pre-flight-check
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout GitOps Repository
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
       - name: Resolve Parameters
         shell: bash
         run: |
@@ -131,6 +126,21 @@ jobs:
             echo "TAG=${{ github.event.client_payload.tag }}" >> "$GITHUB_ENV"
             echo "ENVIRONMENT=${{ github.event.client_payload.environment }}" >> "$GITHUB_ENV"
           fi
+
+      - name: Determine Target Branch
+        shell: bash
+        run: |
+          TARGET_BRANCH="main"
+          if [ "$ENVIRONMENT" = "development" ]; then
+            TARGET_BRANCH="development"
+          fi
+          echo "TARGET_BRANCH=$TARGET_BRANCH" >> "$GITHUB_ENV"
+
+      - name: Checkout GitOps Repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TARGET_BRANCH }}
+          fetch-depth: 0
 
       - name: Install yq
         uses: mikefarah/yq@v4.44.3
@@ -170,20 +180,16 @@ jobs:
 
           git commit -m "ci(deploy): update $SERVICE to $TAG in $ENVIRONMENT"
 
-          TARGET_BRANCH="main"
-          if [ "$ENVIRONMENT" = "development" ]; then
-            TARGET_BRANCH="development"
-          fi
-
           echo "Pushing changes to GitOps branch: $TARGET_BRANCH"
           for attempt in 1 2 3 4 5; do
             echo "Push attempt: $attempt"
-            git fetch origin "$TARGET_BRANCH"
-            git rebase "origin/$TARGET_BRANCH"
             if git push origin "HEAD:$TARGET_BRANCH"; then
               echo "GitOps commit pushed successfully to $TARGET_BRANCH! Argo CD will now execute the safe rolling update."
               exit 0
             fi
+            echo "Push failed, fetching latest $TARGET_BRANCH and rebasing..."
+            git fetch origin "$TARGET_BRANCH"
+            git pull --rebase -X theirs origin "$TARGET_BRANCH" || git rebase --abort
             sleep 3
           done
 
