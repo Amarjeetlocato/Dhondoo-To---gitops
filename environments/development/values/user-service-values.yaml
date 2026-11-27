@@ -7,7 +7,7 @@ springProfile: kubernetes
 timezone: UTC
 image:
   repository: whomaiamar/user-registry
-  tag: c6e922e8f41d349e7486afe6b5d617539799d3d5
+  tag: 99c3cc5071730563b8b59541bde97963a3bbce14
   pullPolicy: Always
 service:
   type: ClusterIP
