@@ -168,14 +168,20 @@ jobs:
             exit 0
           fi
 
-          git commit -m "ci(deploy): update $SERVICE to $TAG with zero-downtime trigger"
+          git commit -m "ci(deploy): update $SERVICE to $TAG in $ENVIRONMENT"
 
+          TARGET_BRANCH="main"
+          if [ "$ENVIRONMENT" = "development" ]; then
+            TARGET_BRANCH="development"
+          fi
+
+          echo "Pushing changes to GitOps branch: $TARGET_BRANCH"
           for attempt in 1 2 3 4 5; do
             echo "Push attempt: $attempt"
-            git fetch origin main
-            git rebase origin/main
-            if git push origin HEAD:main; then
-              echo "GitOps commit pushed successfully! Argo CD will now execute the safe rolling update."
+            git fetch origin "$TARGET_BRANCH"
+            git rebase "origin/$TARGET_BRANCH"
+            if git push origin "HEAD:$TARGET_BRANCH"; then
+              echo "GitOps commit pushed successfully to $TARGET_BRANCH! Argo CD will now execute the safe rolling update."
               exit 0
             fi
             sleep 3
