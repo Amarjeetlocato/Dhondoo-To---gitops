@@ -12,7 +12,7 @@ spec:
   source:
     repoURL: https://github.com/Amarjeetlocato/Dhondoo-To---gitops.git
 
-    targetRevision: main
+    targetRevision: development
 
     path: helm/user-service
 

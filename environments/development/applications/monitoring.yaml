@@ -9,7 +9,7 @@ spec:
   project: default
   source:
     repoURL: https://github.com/Amarjeetlocato/Dhondoo-To---gitops.git
-    targetRevision: main
+    targetRevision: development
     path: helm/monitoring
     helm:
       releaseName: monitoring-dev
