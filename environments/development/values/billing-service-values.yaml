@@ -30,6 +30,16 @@ env:
     value: "$(POD_IP)"
   - name: EUREKA_INSTANCE_PREFER_IP_ADDRESS
     value: "true"
+  - name: RAZORPAY_KEY_ID
+    valueFrom:
+      secretKeyRef:
+        name: billing-service-secret
+        key: RAZORPAY_KEY_ID
+  - name: RAZORPAY_KEY_SECRET
+    valueFrom:
+      secretKeyRef:
+        name: billing-service-secret
+        key: RAZORPAY_KEY_SECRET
 image:
   repository: whomaiamar/billing-service
   tag: c6e922e8f41d349e7486afe6b5d617539799d3d5
@@ -43,7 +53,7 @@ configMap:
   commonName: common-config
   existingName: billing-service-config
 secret:
-  enabled: false
+  enabled: true
   commonName: common-secret
   existingName: billing-service-secret
 serviceAccount:
