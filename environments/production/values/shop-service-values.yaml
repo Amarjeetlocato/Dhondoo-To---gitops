@@ -1,31 +1,24 @@
 # environments/production/values/shop-service-values.yaml
 
 replicaCount: 1
-
 springProfile: production
 timezone: UTC
-
 image:
   repository: whomaiamar/shop-service
-  tag: e907a9858b2940ceb2a0f287e29358b11c1427c5
+  tag: c6e922e8f41d349e7486afe6b5d617539799d3d5
   pullPolicy: IfNotPresent
-
 service:
   type: ClusterIP
   port: 8084
   targetPort: 8084
-
 configMap:
   commonName: common-config
   existingName: shop-service-config
-
 secret:
   commonName: common-secret
   existingName: shop-service-secret
-
 serviceAccount:
   create: true
-
 resources:
   requests:
     cpu: 50m
@@ -33,14 +26,12 @@ resources:
   limits:
     cpu: 500m
     memory: 1Gi
-
 autoscaling:
   enabled: false
   minReplicas: 3
   maxReplicas: 10
   targetCPUUtilizationPercentage: 70
   targetMemoryUtilizationPercentage: 80
-
   behavior:
     enabled: true
     scaleUp:
@@ -53,7 +44,6 @@ autoscaling:
         - type: Pods
           value: 2
           periodSeconds: 60
-
     scaleDown:
       stabilizationWindowSeconds: 300
       selectPolicy: Min
@@ -61,26 +51,21 @@ autoscaling:
         - type: Percent
           value: 25
           periodSeconds: 60
-
 pdb:
   enabled: false
   minAvailable: 2
-
 topologySpreadConstraints:
   enabled: true
   maxSkew: 1
   topologyKey: kubernetes.io/hostname
   whenUnsatisfiable: ScheduleAnyway
-
 podAntiAffinity:
   enabled: true
   type: preferred
   weight: 100
   topologyKey: kubernetes.io/hostname
-
 ingress:
   enabled: false
-
 probes:
   startup:
     enabled: true
@@ -90,7 +75,6 @@ probes:
     periodSeconds: 5
     failureThreshold: 36
     successThreshold: 1
-
   readiness:
     enabled: true
     path: /actuator/health/readiness
@@ -99,7 +83,6 @@ probes:
     periodSeconds: 10
     failureThreshold: 6
     successThreshold: 1
-
   liveness:
     enabled: true
     path: /actuator/health/liveness
@@ -108,7 +91,6 @@ probes:
     periodSeconds: 20
     failureThreshold: 3
     successThreshold: 1
-
 securityContext:
   runAsNonRoot: true
   runAsUser: 1000
@@ -116,9 +98,7 @@ securityContext:
   fsGroup: 1000
   allowPrivilegeEscalation: false
   readOnlyRootFilesystem: false
-
 terminationGracePeriodSeconds: 30
-
 lifecycle:
   enabled: true
   preStop:
@@ -127,23 +107,19 @@ lifecycle:
       - /bin/sh
       - -c
       - sleep 5
-
 strategy:
   type: RollingUpdate
   rollingUpdate:
     maxUnavailable: 1
     maxSurge: 0
-
 minReadySeconds: 10
-
 revisionHistoryLimit: 10
-
 java:
   enabled: true
   options: "-XX:MaxRAMPercentage=70 -XX:InitialRAMPercentage=25 -XX:+UseG1GC"
-
 nodeSelector: {}
 tolerations: []
 affinity: {}
 imagePullSecrets: []
-podAnnotations: {}
+podAnnotations:
+  rollout-trigger: deploy-c6e922e8f41d349e7486afe6b5d617539799d3d5-2026-12-01T07:35:20Z
