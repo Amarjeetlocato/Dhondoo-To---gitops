@@ -1,16 +1,20 @@
 # environments/production/values/service-registry-values.yaml
 
 replicaCount: 1
+
 springProfile: production
 timezone: UTC
+
 image:
   repository: whomaiamar/service-registry
-  tag: c6e922e8f41d349e7486afe6b5d617539799d3d5
+  tag: 1c1403db40bdc49be632a402f7b68662087383fe
   pullPolicy: IfNotPresent
+
 service:
   type: ClusterIP
   port: 8761
   targetPort: 8761
+
 configMap:
   enabled: true
   data:
@@ -19,10 +23,13 @@ configMap:
     SPRING_PROFILES_ACTIVE: production
     EUREKA_CLIENT_REGISTER_WITH_EUREKA: "false"
     EUREKA_CLIENT_FETCH_REGISTRY: "false"
+
 secret:
   enabled: false
+
 serviceAccount:
   create: true
+
 resources:
   requests:
     cpu: 50m
@@ -30,12 +37,14 @@ resources:
   limits:
     cpu: 500m
     memory: 1Gi
+
 autoscaling:
   enabled: false
   minReplicas: 2
   maxReplicas: 5
   targetCPUUtilizationPercentage: 70
   targetMemoryUtilizationPercentage: 80
+
   behavior:
     enabled: true
     scaleUp:
@@ -45,6 +54,7 @@ autoscaling:
         - type: Percent
           value: 100
           periodSeconds: 60
+
     scaleDown:
       stabilizationWindowSeconds: 300
       selectPolicy: Min
@@ -52,21 +62,26 @@ autoscaling:
         - type: Percent
           value: 25
           periodSeconds: 60
+
 pdb:
   enabled: false
   minAvailable: 1
+
 topologySpreadConstraints:
   enabled: true
   maxSkew: 1
   topologyKey: kubernetes.io/hostname
   whenUnsatisfiable: ScheduleAnyway
+
 podAntiAffinity:
   enabled: true
   type: preferred
   weight: 100
   topologyKey: kubernetes.io/hostname
+
 ingress:
   enabled: false
+
 probes:
   startup:
     enabled: true
@@ -76,6 +91,7 @@ probes:
     periodSeconds: 5
     failureThreshold: 36
     successThreshold: 1
+
   readiness:
     enabled: true
     path: /actuator/health/readiness
@@ -84,6 +100,7 @@ probes:
     periodSeconds: 10
     failureThreshold: 6
     successThreshold: 1
+
   liveness:
     enabled: true
     path: /actuator/health/liveness
@@ -92,6 +109,7 @@ probes:
     periodSeconds: 20
     failureThreshold: 3
     successThreshold: 1
+
 securityContext:
   runAsNonRoot: true
   runAsUser: 999
@@ -99,7 +117,9 @@ securityContext:
   fsGroup: 999
   allowPrivilegeEscalation: false
   readOnlyRootFilesystem: false
+
 terminationGracePeriodSeconds: 30
+
 lifecycle:
   enabled: true
   preStop:
@@ -108,19 +128,22 @@ lifecycle:
       - /bin/sh
       - -c
       - sleep 5
+
 strategy:
   type: RollingUpdate
   rollingUpdate:
     maxUnavailable: 1
     maxSurge: 0
+
 minReadySeconds: 10
 revisionHistoryLimit: 10
+
 java:
   enabled: true
   options: "-XX:MaxRAMPercentage=70 -XX:InitialRAMPercentage=25 -XX:+UseG1GC"
+
 nodeSelector: {}
 tolerations: []
 affinity: {}
 imagePullSecrets: []
-podAnnotations:
-  rollout-trigger: deploy-c6e922e8f41d349e7486afe6b5d617539799d3d5-2026-12-01T07:35:20Z
+podAnnotations: {}
