@@ -5,6 +5,36 @@ replicaCount: 1
 springProfile: production
 timezone: UTC
 
+env:
+  - name: DB_URL
+    value: "jdbc:mysql://mysql.database-dev.svc.cluster.local:3306/user?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC&createDatabaseIfNotExist=true"
+  - name: KAFKA_USERNAME
+    valueFrom:
+      secretKeyRef:
+        name: user-service-kafka-secret
+        key: KAFKA_USERNAME
+  - name: KAFKA_PASSWORD
+    valueFrom:
+      secretKeyRef:
+        name: user-service-kafka-secret
+        key: KAFKA_PASSWORD
+  - name: SPRING_KAFKA_BOOTSTRAP_SERVERS
+    value: "dhondoo-kafka-kafka-bootstrap.messaging.svc.cluster.local:9092"
+  - name: SPRING_KAFKA_PROPERTIES_SECURITY_PROTOCOL
+    value: SASL_PLAINTEXT
+  - name: SPRING_KAFKA_PROPERTIES_SASL_MECHANISM
+    value: SCRAM-SHA-512
+  - name: SPRING_KAFKA_PROPERTIES_SASL_JAAS_CONFIG
+    value: 'org.apache.kafka.common.security.scram.ScramLoginModule required username="$(KAFKA_USERNAME)" password="$(KAFKA_PASSWORD)";'
+  - name: POD_IP
+    valueFrom:
+      fieldRef:
+        fieldPath: status.podIP
+  - name: EUREKA_INSTANCE_IP_ADDRESS
+    value: "$(POD_IP)"
+  - name: EUREKA_INSTANCE_PREFER_IP_ADDRESS
+    value: "true"
+
 image:
   repository: whomaiamar/user-registry
   tag: 00d298a332a172fe22ba3a4faf86c6242a06b0ad
