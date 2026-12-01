@@ -73,4 +73,4 @@ kube-prometheus-stack:
     enabled: false
   prometheus-node-exporter:
     enabled: false
-replicaCount: 1
+replicaCount: 0
