@@ -1,12 +1,9 @@
 telegramChatId: 5854272148
-
 kube-prometheus-stack:
-
   crds:
     enabled: true
     upgradeJob:
       enabled: false
-
   prometheusOperator:
     enabled: true
     resources:
@@ -16,7 +13,6 @@ kube-prometheus-stack:
       limits:
         cpu: 250m
         memory: 256Mi
-
   prometheus:
     enabled: true
     prometheusSpec:
@@ -41,7 +37,6 @@ kube-prometheus-stack:
         limits:
           cpu: 500m
           memory: 1Gi
-
   alertmanager:
     enabled: true
     alertmanagerSpec:
@@ -58,7 +53,6 @@ kube-prometheus-stack:
         limits:
           cpu: 250m
           memory: 256Mi
-
   grafana:
     enabled: true
     admin:
@@ -73,12 +67,10 @@ kube-prometheus-stack:
       limits:
         cpu: 250m
         memory: 256Mi
-
   kubeStateMetrics:
     enabled: true
-
   nodeExporter:
     enabled: false
-
   prometheus-node-exporter:
     enabled: false
+replicaCount: 0

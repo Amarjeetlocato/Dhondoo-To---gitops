@@ -1,17 +1,14 @@
 # environments/development/values/mysql-values.yaml
 
 replicaCount: 0
-
 image:
   repository: mysql
   tag: "8.0-debian"
   pullPolicy: IfNotPresent
-
 service:
   type: ClusterIP
   port: 3306
   targetPort: 3306
-
 resources:
   requests:
     cpu: 100m
@@ -19,16 +16,12 @@ resources:
   limits:
     cpu: "500m"
     memory: 1Gi
-
 persistence:
   enabled: true
   accessMode: ReadWriteOnce
   size: 10Gi
   storageClass: ""
-
-
 existingSecret: mysql-secret
-
 probes:
   startup:
     enabled: true
@@ -36,39 +29,28 @@ probes:
     timeoutSeconds: 5
     periodSeconds: 5
     failureThreshold: 36
-
   readiness:
     enabled: true
     initialDelaySeconds: 10
     timeoutSeconds: 5
     periodSeconds: 10
     failureThreshold: 6
-
   liveness:
     enabled: true
     initialDelaySeconds: 20
     timeoutSeconds: 5
     periodSeconds: 20
     failureThreshold: 3
-
 terminationGracePeriodSeconds: 60
-
 securityContext:
   runAsNonRoot: false
-
 podSecurityContext: {}
-
 nodeSelector: {}
-
 tolerations: []
-
 affinity: {}
-
 podAntiAffinity:
   enabled: false
-
 topologySpreadConstraints:
   enabled: false
-
 pdb:
   enabled: false

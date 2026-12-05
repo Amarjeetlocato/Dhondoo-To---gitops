@@ -30,9 +30,19 @@ env:
     value: "$(POD_IP)"
   - name: EUREKA_INSTANCE_PREFER_IP_ADDRESS
     value: "true"
+  - name: RAZORPAY_KEY_ID
+    valueFrom:
+      secretKeyRef:
+        name: billing-service-secret
+        key: RAZORPAY_KEY_ID
+  - name: RAZORPAY_KEY_SECRET
+    valueFrom:
+      secretKeyRef:
+        name: billing-service-secret
+        key: RAZORPAY_KEY_SECRET
 image:
   repository: whomaiamar/billing-service
-  tag: c6e922e8f41d349e7486afe6b5d617539799d3d5
+  tag: e5632694f2c819fecc269e1a5b6796d941a7baa0
   pullPolicy: Always
 service:
   type: ClusterIP
@@ -43,7 +53,7 @@ configMap:
   commonName: common-config
   existingName: billing-service-config
 secret:
-  enabled: false
+  enabled: true
   commonName: common-secret
   existingName: billing-service-secret
 serviceAccount:
@@ -94,4 +104,4 @@ lifecycle:
       - -c
       - sleep 5
 podAnnotations:
-  rollout-trigger: deploy-c6e922e8f41d349e7486afe6b5d617539799d3d5-2026-11-25T15:55:13Z
+  rollout-trigger: deploy-e5632694f2c819fecc269e1a5b6796d941a7baa0-2026-11-29T19:58:16Z
