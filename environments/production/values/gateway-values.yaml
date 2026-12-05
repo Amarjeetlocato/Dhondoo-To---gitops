@@ -7,7 +7,7 @@ timezone: UTC
 
 image:
   repository: whomaiamar/gateway
-  tag: f028588b143b8c479921fa010a00fc4670e236be
+  tag: e5632694f2c819fecc269e1a5b6796d941a7baa0
   pullPolicy: IfNotPresent
 
 service:

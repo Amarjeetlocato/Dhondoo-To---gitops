@@ -102,6 +102,21 @@ jobs:
         with:
           cmd: yq
 
+      - name: Validate Docker Image Existence
+        shell: bash
+        run: |
+          IMAGE_REPO="${{ needs.prepare-promotion.outputs.image_repo }}"
+          TARGET_TAG="${{ needs.prepare-promotion.outputs.target_tag }}"
+          FULL_IMAGE="${IMAGE_REPO}:${TARGET_TAG}"
+
+          echo "🔍 Validating Docker image existence on Registry: $FULL_IMAGE..."
+          if docker manifest inspect "$FULL_IMAGE" > /dev/null 2>&1; then
+            echo "✅ Verified! Image $FULL_IMAGE exists on Docker Registry."
+          else
+            echo "::error::Image $FULL_IMAGE was NOT found on Docker Registry! Aborting deployment to prevent outage."
+            exit 1
+          fi
+
       - name: Update Production Helm Values
         shell: bash
         run: |

@@ -47,6 +47,7 @@ jobs:
 
           TIMESTAMP=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
           UPDATED_COUNT=0
+          SKIPPED_COUNT=0
 
           echo "========================================================="
           echo "🚀 STARTING 1-CLICK BULK PROMOTION (DEV -> PROD)"
@@ -62,26 +63,42 @@ jobs:
               continue
             fi
 
+            IMAGE_REPO=$(yq '.image.repository' "$DEV_FILE")
             DEV_TAG=$(yq '.image.tag' "$DEV_FILE")
             PROD_TAG=$(yq '.image.tag' "$PROD_FILE")
 
             echo "---------------------------------------------------------"
-            echo "Service:          $SERVICE"
-            echo "Dev Tag:          $DEV_TAG"
-            echo "Current Prod Tag: $PROD_TAG"
+            echo "Service:           $SERVICE"
+            echo "Image Repository:  $IMAGE_REPO"
+            echo "Dev Candidate Tag: $DEV_TAG"
+            echo "Current Prod Tag:  $PROD_TAG"
 
             if [ "$DEV_TAG" == "$PROD_TAG" ]; then
               echo "ℹ️ $SERVICE is already up-to-date on tag $DEV_TAG."
-            else
+              continue
+            fi
+
+            FULL_IMAGE="${IMAGE_REPO}:${DEV_TAG}"
+            echo "🔍 Validating image existence on Docker Registry: $FULL_IMAGE..."
+
+            if docker manifest inspect "$FULL_IMAGE" > /dev/null 2>&1; then
+              echo "✅ Image $FULL_IMAGE verified on Docker Registry!"
               echo "🔄 Updating $SERVICE from $PROD_TAG -> $DEV_TAG"
               yq -i ".image.tag = \"$DEV_TAG\"" "$PROD_FILE"
               yq -i ".podAnnotations.rollout-trigger = \"deploy-$DEV_TAG-$TIMESTAMP\"" "$PROD_FILE"
               UPDATED_COUNT=$((UPDATED_COUNT + 1))
+            else
+              echo "❌ WARNING: Image $FULL_IMAGE was NOT found on Docker Registry!"
+              echo "⚠️ Skipping $SERVICE to prevent Kubernetes ImagePullBackOff outage."
+              echo "   Keeping production on tag: $PROD_TAG"
+              SKIPPED_COUNT=$((SKIPPED_COUNT + 1))
             fi
           done
 
           echo "========================================================="
-          echo "Total services updated: $UPDATED_COUNT"
+          echo "Summary of Bulk Promotion:"
+          echo "Services successfully promoted: $UPDATED_COUNT"
+          echo "Services skipped (image missing): $SKIPPED_COUNT"
           echo "========================================================="
 
       - name: Commit & Push Promotion Changes to GitOps Main
