@@ -63,12 +63,12 @@ configMap:
   existingName: notification-service-config
 secret:
   commonName: common-secret
-  existingName: notification-service-secret
+  existingName: ""
 serviceAccount:
   create: true
 resources:
   requests:
-    cpu: 100m
+    cpu: 50m
     memory: 256Mi
   limits:
     cpu: "500m"
