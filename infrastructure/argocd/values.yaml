@@ -15,20 +15,20 @@ server:
 repoServer:
   resources:
     requests:
-      cpu: 100m
+      cpu: 150m
       memory: 256Mi
     limits:
-      cpu: 300m
-      memory: 512Mi
+      cpu: "1"
+      memory: 1Gi
 
 controller:
   resources:
     requests:
-      cpu: 100m
-      memory: 128Mi
+      cpu: 150m
+      memory: 256Mi
     limits:
-      cpu: 300m
-      memory: 512Mi
+      cpu: "1"
+      memory: 1536Mi
 
 applicationSet:
   resources:
