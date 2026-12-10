@@ -3,6 +3,15 @@
 replicaCount: 1
 springProfile: kubernetes
 timezone: UTC
+env:
+  - name: LOGGING_LEVEL_ROOT
+    value: "INFO"
+  - name: LOGGING_LEVEL_COM_WHOAMI
+    value: "DEBUG"
+  - name: LOGGING_LEVEL_HIBERNATE_SQL
+    value: "DEBUG"
+  - name: SPRING_JPA_SHOW_SQL
+    value: "true"
 image:
   repository: whomaiamar/gateway
   tag: 658539f9bbc2e7b9a6ad8a4dac460c4947395cfa
