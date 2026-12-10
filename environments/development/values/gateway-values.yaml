@@ -3,15 +3,6 @@
 replicaCount: 1
 springProfile: kubernetes
 timezone: UTC
-env:
-  - name: LOGGING_LEVEL_ROOT
-    value: "INFO"
-  - name: LOGGING_LEVEL_COM_WHOAMI
-    value: "DEBUG"
-  - name: LOGGING_LEVEL_HIBERNATE_SQL
-    value: "DEBUG"
-  - name: SPRING_JPA_SHOW_SQL
-    value: "true"
 image:
   repository: whomaiamar/gateway
   tag: d3777b0d0242d1ffe0972bc44bd15bf888099aad
@@ -22,7 +13,7 @@ service:
   targetPort: 8079
 configMap:
   enabled: true
-  existingName: gateway-gateway
+  existingName: ""
   data:
     SPRING_APPLICATION_NAME: gateway
     SERVER_PORT: "8079"
@@ -42,16 +33,10 @@ configMap:
     SPRING_CLOUD_GATEWAY_HTTPCLIENT_CONNECT_TIMEOUT: "10000"
     SPRING_CLOUD_GATEWAY_HTTPCLIENT_RESPONSE_TIMEOUT: "60s"
     MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE: "health,info,metrics,prometheus"
-    SPRING_CLOUD_GATEWAY_ROUTES_2_ID: "Servicechat"
-    SPRING_CLOUD_GATEWAY_ROUTES_2_URI: "lb://SERVICECHAT"
-    SPRING_CLOUD_GATEWAY_ROUTES_2_PREDICATES_0: "Path=/api/chat/**,/ws-sockjs/info/**,/ws-sockjs/**,/ws/**,/ws"
-    SPRING_CLOUD_GATEWAY_ROUTES_8_ID: "Servicechat-ws"
-    SPRING_CLOUD_GATEWAY_ROUTES_8_URI: "lb:ws://SERVICECHAT"
-    SPRING_CLOUD_GATEWAY_ROUTES_8_PREDICATES_0: "Path=/ws,/ws/**,/ws-sockjs,/ws-sockjs/**"
-    SPRING_CLOUD_GATEWAY_ROUTES_9_ID: "qr-redirect-service"
-    SPRING_CLOUD_GATEWAY_ROUTES_9_URI: "lb://SHOP-SERVICE"
-    SPRING_CLOUD_GATEWAY_ROUTES_9_PREDICATES_0: "Path=/s/**"
-    SPRING_CLOUD_GATEWAY_ROUTES_9_FILTERS_0: "RewritePath=/s/(?<segment>.*), /api/public/businesses/$\\{segment\\}"
+    LOGGING_LEVEL_ROOT: "INFO"
+    LOGGING_LEVEL_COM_WHOAMI: "DEBUG"
+    LOGGING_LEVEL_HIBERNATE_SQL: "DEBUG"
+    SPRING_JPA_SHOW_SQL: "true"
 secret:
   enabled: false
   existingName: gateway-secret

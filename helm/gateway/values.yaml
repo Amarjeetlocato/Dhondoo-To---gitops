@@ -64,71 +64,7 @@ probes:
     initialDelaySeconds: 30
     periodSeconds: 10
 
-env:
-  - name: SPRING_CLOUD_GATEWAY_ROUTES_0_ID
-    value: "userRegistery"
-  - name: SPRING_CLOUD_GATEWAY_ROUTES_0_URI
-    value: "lb://USERREGISTRY"
-  - name: SPRING_CLOUD_GATEWAY_ROUTES_0_PREDICATES_0
-    value: "Path=/api/auth/**,/api/user/**"
-
-  - name: SPRING_CLOUD_GATEWAY_ROUTES_1_ID
-    value: "shop-service"
-  - name: SPRING_CLOUD_GATEWAY_ROUTES_1_URI
-    value: "lb://SHOP-SERVICE"
-  - name: SPRING_CLOUD_GATEWAY_ROUTES_1_PREDICATES_0
-    value: "Path=/api/businesses/**,/api/services/**,/api/customer-profiles/**,/api/locations/**,/api/nearby/**,/api/products/**,/api/reels/**,/api/shops/**,/api/mobile/**,/api/users/**,/api/reviews/**,/api/shop-follow/**,/api/public/**"
-
-  - name: SPRING_CLOUD_GATEWAY_ROUTES_2_ID
-    value: "Servicechat"
-  - name: SPRING_CLOUD_GATEWAY_ROUTES_2_URI
-    value: "lb://SERVICECHAT"
-  - name: SPRING_CLOUD_GATEWAY_ROUTES_2_PREDICATES_0
-    value: "Path=/api/chat/**"
-
-  - name: SPRING_CLOUD_GATEWAY_ROUTES_3_ID
-    value: "OrderService"
-  - name: SPRING_CLOUD_GATEWAY_ROUTES_3_URI
-    value: "lb://ORDERSERVICE"
-  - name: SPRING_CLOUD_GATEWAY_ROUTES_3_PREDICATES_0
-    value: "Path=/api/cart/**,/api/orders/**,/api/analytics/**"
-
-  - name: SPRING_CLOUD_GATEWAY_ROUTES_4_ID
-    value: "SuperUser"
-  - name: SPRING_CLOUD_GATEWAY_ROUTES_4_URI
-    value: "lb://SuperUser"
-  - name: SPRING_CLOUD_GATEWAY_ROUTES_4_PREDICATES_0
-    value: "Path=/admin/**"
-
-  - name: SPRING_CLOUD_GATEWAY_ROUTES_5_ID
-    value: "notification-service"
-  - name: SPRING_CLOUD_GATEWAY_ROUTES_5_URI
-    value: "lb://NOTIFICATION-SERVICE"
-  - name: SPRING_CLOUD_GATEWAY_ROUTES_5_PREDICATES_0
-    value: "Path=/api/activity-logs/**,/api/device-tokens/**,/api/notifications/**,/api/preferences/**"
-
-  - name: SPRING_CLOUD_GATEWAY_ROUTES_6_ID
-    value: "billing-service"
-  - name: SPRING_CLOUD_GATEWAY_ROUTES_6_URI
-    value: "lb://BILLINGSERVICE"
-  - name: SPRING_CLOUD_GATEWAY_ROUTES_6_PREDICATES_0
-    value: "Path=/api/billing/**,/api/invoices/**,/api/payments/**"
-
-  - name: SPRING_CLOUD_GATEWAY_ROUTES_7_ID
-    value: "business-operation-service"
-  - name: SPRING_CLOUD_GATEWAY_ROUTES_7_URI
-    value: "lb://BUSINESSOPERATIONSERVICE"
-  - name: SPRING_CLOUD_GATEWAY_ROUTES_7_PREDICATES_0
-    value: "Path=/api/business/**,/api/operations/**,/api/business-operations/**,/api/business-operation/**"
-
-  - name: SPRING_CLOUD_GATEWAY_ROUTES_8_ID
-    value: "qr-redirect-service"
-  - name: SPRING_CLOUD_GATEWAY_ROUTES_8_URI
-    value: "lb://SHOP-SERVICE"
-  - name: SPRING_CLOUD_GATEWAY_ROUTES_8_PREDICATES_0
-    value: "Path=/s/**"
-  - name: SPRING_CLOUD_GATEWAY_ROUTES_8_FILTERS_0
-    value: "RewritePath=/s/(?<segment>.*), /api/public/businesses/${segment}"
+env: []
 
 ingress:
   enabled: false
