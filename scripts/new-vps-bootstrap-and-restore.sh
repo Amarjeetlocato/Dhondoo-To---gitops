@@ -528,10 +528,10 @@ if [[ -n "$BUNDLE_PATH" ]]; then
   fi
 
   mkdir -p "${WORK_DIR}/extracted"
-  openssl enc -d -aes-256-cbc -pbkdf2 -iter 100000 \
+  PASSPHRASE="$PASSPHRASE" openssl enc -d -aes-256-cbc -pbkdf2 -iter 100000 \
     -in "$BUNDLE_PATH" \
     -out "${WORK_DIR}/bundle.tar.gz" \
-    -pass "env:PASSPHRASE"
+    -pass env:PASSPHRASE
   tar -xzf "${WORK_DIR}/bundle.tar.gz" -C "${WORK_DIR}/extracted"
   RESTORE_SEALED_KEY=true
 
