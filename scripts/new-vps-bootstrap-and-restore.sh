@@ -626,12 +626,20 @@ if [[ "$RESTORE_SEALED_KEY" == "true" ]]; then
     wait_for_secret platform-dev common-secret
   fi
 else
-  log_warn "Printing new Sealed Secrets public certificate (fetch after sealed-secrets pod is Ready):"
   kubectl rollout status deployment -n sealed-secrets --timeout=300s || true
-  kubeseal --controller-name=sealed-secrets --controller-namespace=sealed-secrets --fetch-cert || true
-  if [[ "$SKIP_DB_RESTORE" == "false" ]]; then
-    log_err "Cannot auto-decrypt secrets without restored key. Re-seal secrets via GitHub Actions first, then re-run with --skip-k3s."
-    exit 1
+  if kubectl get secret mysql-secret -n database-dev >/dev/null 2>&1 && {
+    kubectl get secret common-secret -n database-dev >/dev/null 2>&1 ||
+    kubectl get secret common-secret -n platform >/dev/null 2>&1 ||
+    kubectl get secret common-secret -n platform-dev >/dev/null 2>&1
+  }; then
+    log_ok "Re-sealed secrets are already decrypted in cluster; proceeding with DB restore & startup."
+  else
+    log_warn "Printing new Sealed Secrets public certificate (copy this to GitHub Secrets):"
+    kubeseal --controller-name=sealed-secrets --controller-namespace=sealed-secrets --fetch-cert || true
+    if [[ "$SKIP_DB_RESTORE" == "false" ]]; then
+      log_err "Cannot auto-decrypt secrets without restored key. Update SEALED_SECRETS_CERT / DEV_SEALED_SECRETS_CERT in GitHub, run sealed-secrets workflows, wait for Argo CD to sync, then re-run with --skip-k3s."
+      exit 1
+    fi
   fi
 fi
 
