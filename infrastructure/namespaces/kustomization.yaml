@@ -13,5 +13,4 @@ resources:
   - mysql-service-alias.yaml
 
   - configmaps
-  - secrets
   - storage

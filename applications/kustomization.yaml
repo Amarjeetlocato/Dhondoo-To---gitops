@@ -11,3 +11,5 @@ resources:
   - cert-manager.yaml
   - development-mysql-secret.yaml
   - development-platform-secrets.yaml
+  - production-mysql-secret.yaml
+  - production-platform-secrets.yaml
