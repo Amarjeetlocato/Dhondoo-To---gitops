@@ -310,10 +310,10 @@ done
 tar -czf "${WORK_DIR}/bundle.tar.gz" -C "$WORK_DIR" "${BUNDLE_FILES[@]}"
 
 LOCAL_BUNDLE="${OUTPUT_DIR}/${BUNDLE_NAME}"
-openssl enc -aes-256-cbc -salt -pbkdf2 -iter 100000 \
+PASSPHRASE="$PASSPHRASE" openssl enc -aes-256-cbc -salt -pbkdf2 -iter 100000 \
   -in "${WORK_DIR}/bundle.tar.gz" \
   -out "$LOCAL_BUNDLE" \
-  -pass "env:PASSPHRASE"
+  -pass env:PASSPHRASE
 chmod 600 "$LOCAL_BUNDLE"
 log_ok "Encrypted DR bundle saved locally: ${LOCAL_BUNDLE}"
 
