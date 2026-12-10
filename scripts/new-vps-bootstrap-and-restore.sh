@@ -373,10 +373,31 @@ case "$MODE" in
 esac
 
 WORK_DIR="$(mktemp -d /tmp/dhondoo-dr-restore.XXXXXX)"
+PAUSED_APPS=()
+APPS_PAUSED=false
+
+restore_paused_apps() {
+  if [[ "$APPS_PAUSED" != "true" ]]; then
+    return 0
+  fi
+  APPS_PAUSED=false
+  if (( ${#PAUSED_APPS[@]} > 0 )) && command -v kubectl >/dev/null 2>&1; then
+    log_info "Restoring Argo CD automated sync on paused applications..."
+    for app in "${PAUSED_APPS[@]}"; do
+      if kubectl get application "$app" -n argocd >/dev/null 2>&1; then
+        kubectl patch application "$app" -n argocd --type merge -p '{"spec":{"syncPolicy":{"automated":{"prune":true,"selfHeal":true}}}}' >/dev/null 2>&1 || true
+      fi
+    done
+  fi
+}
+
 cleanup() {
+  restore_paused_apps || true
   rm -rf "$WORK_DIR"
 }
 trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
 
 echo "=================================================================="
 echo "  Dhondoo New VPS Bootstrap & Full Recovery (Mode: ${MODE})"
@@ -679,7 +700,6 @@ log_ok "Strimzi Kafka cluster checked."
 # ------------------------------------------------------------------------------
 # 6. Restore Full MySQL Databases From Cloudflare R2 /Backup/
 # ------------------------------------------------------------------------------
-PAUSED_APPS=()
 if [[ "$SKIP_DB_RESTORE" == "false" ]]; then
   log_info "Temporarily pausing app deployments during MySQL restore to prevent DDL race..."
   mapfile -t PAUSED_APPS < <(
@@ -691,6 +711,7 @@ if [[ "$SKIP_DB_RESTORE" == "false" ]]; then
       kubectl get applications -n argocd -o jsonpath='{range .items[?(@.spec.destination.namespace=="platform-dev")]}{.metadata.name}{"\n"}{end}' 2>/dev/null || true
     } | awk 'NF && !seen[$0]++'
   )
+  APPS_PAUSED=true
   for app in "${PAUSED_APPS[@]}"; do
     if kubectl get application "$app" -n argocd >/dev/null 2>&1; then
       kubectl patch application "$app" -n argocd --type merge -p '{"spec":{"syncPolicy":{"automated":null}}}' >/dev/null 2>&1 || true
@@ -767,26 +788,44 @@ fi
 # ------------------------------------------------------------------------------
 # 7. Ensure Kafka SCRAM Sync & Re-Enable Argo CD / Start Pods According to Mode
 # ------------------------------------------------------------------------------
+run_kafka_sync_job() {
+  local ns="$1"
+  local yaml_path="$2"
+  local label="$3"
+  local job_name="dr-kafka-sync-$(date +%s)-${RANDOM}"
+
+  if [[ ! -f "$yaml_path" ]]; then
+    log_warn "${label} Kafka sync manifest not found: ${yaml_path}"
+    return 0
+  fi
+
+  log_info "Running one-off ${label} Kafka SCRAM sync job (${ns}/${job_name})..."
+  yq eval "
+    .metadata.name = \"${job_name}\" |
+    del(.metadata.annotations.\"argocd.argoproj.io/hook\") |
+    del(.metadata.annotations.\"argocd.argoproj.io/hook-delete-policy\") |
+    del(.metadata.resourceVersion, .metadata.uid, .metadata.creationTimestamp)
+  " "$yaml_path" | kubectl apply -f - >/dev/null
+
+  if kubectl wait --for=condition=complete "job/${job_name}" -n "$ns" --timeout=180s; then
+    log_ok "${label} Kafka SCRAM sync completed."
+    kubectl delete job "$job_name" -n "$ns" --ignore-not-found --wait=false >/dev/null 2>&1 || true
+  else
+    log_warn "${label} Kafka SCRAM sync (${ns}/${job_name}) did not finish within 180s; recent logs:"
+    kubectl logs -n "$ns" "job/${job_name}" --tail=20 2>/dev/null || true
+  fi
+}
+
 log_info "Ensuring Kafka SCRAM credentials & ACLs are synchronized..."
 if [[ "$MODE" == "PROD-ONLY" || "$MODE" == "FULL-STACK" ]]; then
-  kubectl delete job kafka-credentials-sync -n platform --ignore-not-found >/dev/null 2>&1 || true
-  kubectl apply -f "${REPO_DIR}/environments/production/secrets/platform/kafka-sync-job.yaml" || true
-  kubectl wait --for=condition=complete job/kafka-credentials-sync -n platform --timeout=180s || log_warn "Prod kafka-credentials-sync still running/retrying."
+  run_kafka_sync_job "platform" "${REPO_DIR}/environments/production/secrets/platform/kafka-sync-job.yaml" "Prod"
 fi
 if [[ "$MODE" == "DEV-ONLY" || "$MODE" == "FULL-STACK" ]]; then
-  kubectl delete job kafka-credentials-sync-dev -n platform-dev --ignore-not-found >/dev/null 2>&1 || true
-  kubectl apply -f "${REPO_DIR}/environments/development/secrets/platform/kafka-sync-job.yaml" || true
-  kubectl wait --for=condition=complete job/kafka-credentials-sync-dev -n platform-dev --timeout=180s || log_warn "Dev kafka-credentials-sync-dev still running/retrying."
+  run_kafka_sync_job "platform-dev" "${REPO_DIR}/environments/development/secrets/platform/kafka-sync-job.yaml" "Dev"
 fi
 
 # Re-enable Argo CD automated sync on paused applications
-if (( ${#PAUSED_APPS[@]} > 0 )); then
-  for app in "${PAUSED_APPS[@]}"; do
-    if kubectl get application "$app" -n argocd >/dev/null 2>&1; then
-      kubectl patch application "$app" -n argocd --type merge -p '{"spec":{"syncPolicy":{"automated":{"prune":true,"selfHeal":true}}}}' >/dev/null 2>&1 || true
-    fi
-  done
-fi
+restore_paused_apps
 
 # Scale & rollout restart active environments
 if [[ "$MODE" == "PROD-ONLY" || "$MODE" == "FULL-STACK" ]]; then
