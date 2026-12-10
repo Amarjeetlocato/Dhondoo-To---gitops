@@ -14,13 +14,21 @@
 
 ---
 
-## 0️⃣ Step 0 — Validate New Server Hardware First (Read-Only)
+## 0️⃣ Step 0 — Copy Script & Validate New Server Hardware First (Read-Only)
 
-Run the all-in-one script with `--preflight-only` (nothing is installed or changed):
+> **Private Repo Note:** Because `Amarjeetlocato/Dhondoo-To---gitops` is a **private** GitHub repository, unauthenticated `raw.githubusercontent.com` URLs return `404`. Copy the script from your old VPS/local machine via `scp`, or download with a GitHub PAT:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/Amarjeetlocato/Dhondoo-To---gitops/main/scripts/new-vps-bootstrap-and-restore.sh -o new-vps-bootstrap-and-restore.sh
-bash new-vps-bootstrap-and-restore.sh --preflight-only
+# Option 1: Copy from old VPS or local machine via scp
+scp scripts/new-vps-bootstrap-and-restore.sh root@<NEW_VPS_IP>:/root/
+
+# Option 2: Download directly on new VPS using a GitHub Personal Access Token (read-only)
+curl -fsSL -H "Authorization: Bearer <GITHUB_PAT>" \
+  https://raw.githubusercontent.com/Amarjeetlocato/Dhondoo-To---gitops/main/scripts/new-vps-bootstrap-and-restore.sh \
+  -o /root/new-vps-bootstrap-and-restore.sh
+
+# Run read-only hardware/CPU/OS/tool-version validation:
+bash /root/new-vps-bootstrap-and-restore.sh --preflight-only
 ```
 
 ---
@@ -31,10 +39,12 @@ bash new-vps-bootstrap-and-restore.sh --preflight-only
 
 ```bash
 cd /opt/Dhondoo-To---gitops
-bash scripts/pre-delete-backup-and-export.sh
+git fetch origin
+git show origin/main:scripts/pre-delete-backup-and-export.sh > /root/pre-delete-backup-and-export.sh
+bash /root/pre-delete-backup-and-export.sh
 ```
 
-* Prompts for an **AES-256 encryption passphrase** (or pass `--passphrase <secret>` / `DR_BUNDLE_PASSPHRASE`).
+* Prompts for an **AES-256 encryption passphrase** (typing is hidden — save this password safely, you will need the exact same passphrase on the new VPS!). Or pass `--passphrase <secret>` / `DR_BUNDLE_PASSPHRASE`.
 * Saves the encrypted bundle to `/root/dhondoo-dr-bundles/dhondoo-dr-bundle-<TIMESTAMP>.tar.gz.enc` **and** uploads a copy to `s3://<R2_BUCKET>/DR-Bundles/`.
 * Exits cleanly with `SAFE TO DELETE OLD CLUSTER / VPS` **only after** both the fresh MySQL R2 backup and Sealed Secrets master key export are verified.
 
@@ -42,18 +52,33 @@ bash scripts/pre-delete-backup-and-export.sh
 
 ## 2️⃣ Step 2 — On the Brand-New VPS (`new-vps-bootstrap-and-restore.sh`)
 
-Download and run this **single all-in-one script** on the new VPS as `root` (it automatically runs the preflight gate first):
+Run this **single all-in-one script** on the new VPS as `root` (it automatically runs the preflight gate first). Because the GitOps repo is private, pass `--git-token <GITHUB_PAT>` (used for both `git clone` and Argo CD private repo access) or `--repo git@github.com:...` if SSH keys are configured:
 
 ### Option A: Download Encrypted DR Bundle Directly From Cloudflare R2
 ```bash
-curl -fsSL https://raw.githubusercontent.com/Amarjeetlocato/Dhondoo-To---gitops/main/scripts/new-vps-bootstrap-and-restore.sh -o new-vps-bootstrap-and-restore.sh
-bash new-vps-bootstrap-and-restore.sh --mode PROD-ONLY --from-r2
+# Using GitHub PAT (recommended — clones private repo & configures Argo CD automatically):
+bash /root/new-vps-bootstrap-and-restore.sh \
+  --mode PROD-ONLY \
+  --from-r2 \
+  --git-token <GITHUB_PAT>
+
+# Or using SSH key (if /root/.ssh is already authorized on GitHub & Argo CD secret is in DR bundle):
+bash /root/new-vps-bootstrap-and-restore.sh \
+  --mode PROD-ONLY \
+  --from-r2 \
+  --repo git@github.com:Amarjeetlocato/Dhondoo-To---gitops.git
 ```
 
 ### Option B: Restore Using Local Bundle Copied via `scp`
 ```bash
+# Copy bundle from old VPS to new VPS:
+scp /root/dhondoo-dr-bundles/dhondoo-dr-bundle-YYYYMMDD_HHMMSS.tar.gz.enc root@<NEW_VPS_IP>:/root/
+
 # Restore Both Production & Development:
-bash new-vps-bootstrap-and-restore.sh --mode FULL-STACK --bundle /root/dhondoo-dr-bundle-YYYYMMDD_HHMMSS.tar.gz.enc
+bash /root/new-vps-bootstrap-and-restore.sh \
+  --mode FULL-STACK \
+  --bundle /root/dhondoo-dr-bundle-YYYYMMDD_HHMMSS.tar.gz.enc \
+  --git-token <GITHUB_PAT>
 ```
 
 ### Supported `--mode` Options
@@ -62,6 +87,6 @@ bash new-vps-bootstrap-and-restore.sh --mode FULL-STACK --bundle /root/dhondoo-d
 * `FULL-STACK` — Both Production and Development active.
 * `INFRA-ONLY` — Only K3s, Argo CD, MySQL, Kafka, Sealed Secrets, and Monitoring running.
 
-> **Additional Flags:** `--preflight-only`, `--skip-preflight` (bypass hardware gate), `--skip-k3s`, `--skip-db-restore`.
+> **Additional Flags:** `--preflight-only`, `--skip-preflight` (bypass hardware gate), `--skip-k3s`, `--skip-db-restore`, `--repo <url>`, `--git-token <pat>`.
 >
 > **Important Post-Recovery Step:** Because `applications/platform.yaml` and `applications/platform-dev.yaml` enable Argo CD `selfHeal: true`, run `.github/workflows/cluster-env-mode.yml` matching your chosen `--mode` so Git values (`replicaCount`) stay permanently aligned, and update DNS (`api.dhondooto.com` and `dev-api.dhondooto.com`) to the new VPS public IP.

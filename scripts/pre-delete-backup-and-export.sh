@@ -274,6 +274,9 @@ log_info "Exporting cert-manager / ingress TLS certificates (if present)..."
 kubectl get secret -n platform --field-selector type=kubernetes.io/tls -o yaml > "${WORK_DIR}/tls-platform.yaml" 2>/dev/null || true
 kubectl get secret -n platform-dev --field-selector type=kubernetes.io/tls -o yaml > "${WORK_DIR}/tls-platform-dev.yaml" 2>/dev/null || true
 
+log_info "Exporting Argo CD repository credential secrets (for private GitOps repo)..."
+kubectl get secret -n argocd -l 'argocd.argoproj.io/secret-type in (repository,repo-creds)' -o yaml > "${WORK_DIR}/argocd-repo-secrets.yaml" 2>/dev/null || true
+
 log_info "Exporting emergency runtime secret backup (mysql-secret & common-secret)..."
 {
   kubectl get secret mysql-secret -n database-dev -o yaml 2>/dev/null || true
@@ -299,7 +302,7 @@ BUNDLE_FILES=(
   "emergency-runtime-secrets.yaml"
   "METADATA.txt"
 )
-for opt_file in kafka-topics.txt kafka-users.txt tls-platform.yaml tls-platform-dev.yaml; do
+for opt_file in kafka-topics.txt kafka-users.txt tls-platform.yaml tls-platform-dev.yaml argocd-repo-secrets.yaml; do
   if [[ -f "${WORK_DIR}/${opt_file}" ]]; then
     BUNDLE_FILES+=("${opt_file}")
   fi
