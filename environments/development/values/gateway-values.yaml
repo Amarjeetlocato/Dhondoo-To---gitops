@@ -14,7 +14,7 @@ env:
     value: "true"
 image:
   repository: whomaiamar/gateway
-  tag: e5632694f2c819fecc269e1a5b6796d941a7baa0
+  tag: d3777b0d0242d1ffe0972bc44bd15bf888099aad
   pullPolicy: Always
 service:
   type: ClusterIP
