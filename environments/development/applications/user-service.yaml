@@ -6,14 +6,11 @@ metadata:
   namespace: argocd
 
 spec:
-
   project: default
 
   source:
     repoURL: https://github.com/Amarjeetlocato/Dhondoo-To---gitops.git
-
     targetRevision: development
-
     path: helm/user-service
 
     helm:
@@ -25,7 +22,6 @@ spec:
     namespace: platform-dev
 
   syncPolicy:
-
     automated:
       prune: true
       selfHeal: true

@@ -6,31 +6,21 @@ metadata:
   namespace: argocd
 
 spec:
-
   project: default
 
   source:
-
     repoURL: https://github.com/Amarjeetlocato/Dhondoo-To---gitops.git
-
     targetRevision: development
-
     path: infrastructure/kafka
 
   destination:
-
     server: https://kubernetes.default.svc
-
     namespace: messaging
 
   syncPolicy:
-
     automated:
-
       prune: true
-
       selfHeal: true
 
     syncOptions:
-
       - CreateNamespace=true

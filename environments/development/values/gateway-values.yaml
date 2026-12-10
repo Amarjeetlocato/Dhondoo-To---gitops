@@ -13,7 +13,7 @@ service:
   targetPort: 8079
 configMap:
   enabled: true
-  existingName: gateway-gateway
+  existingName: ""
   data:
     SPRING_APPLICATION_NAME: gateway
     SERVER_PORT: "8079"
@@ -33,16 +33,6 @@ configMap:
     SPRING_CLOUD_GATEWAY_HTTPCLIENT_CONNECT_TIMEOUT: "10000"
     SPRING_CLOUD_GATEWAY_HTTPCLIENT_RESPONSE_TIMEOUT: "60s"
     MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE: "health,info,metrics,prometheus"
-    SPRING_CLOUD_GATEWAY_ROUTES_2_ID: "Servicechat"
-    SPRING_CLOUD_GATEWAY_ROUTES_2_URI: "lb://SERVICECHAT"
-    SPRING_CLOUD_GATEWAY_ROUTES_2_PREDICATES_0: "Path=/api/chat/**,/ws-sockjs/info/**,/ws-sockjs/**,/ws/**,/ws"
-    SPRING_CLOUD_GATEWAY_ROUTES_8_ID: "Servicechat-ws"
-    SPRING_CLOUD_GATEWAY_ROUTES_8_URI: "lb:ws://SERVICECHAT"
-    SPRING_CLOUD_GATEWAY_ROUTES_8_PREDICATES_0: "Path=/ws,/ws/**,/ws-sockjs,/ws-sockjs/**"
-    SPRING_CLOUD_GATEWAY_ROUTES_9_ID: "qr-redirect-service"
-    SPRING_CLOUD_GATEWAY_ROUTES_9_URI: "lb://SHOP-SERVICE"
-    SPRING_CLOUD_GATEWAY_ROUTES_9_PREDICATES_0: "Path=/s/**"
-    SPRING_CLOUD_GATEWAY_ROUTES_9_FILTERS_0: "RewritePath=/s/(?<segment>.*), /api/public/businesses/$\\{segment\\}"
 secret:
   enabled: false
   existingName: gateway-secret
