@@ -25,7 +25,12 @@ spec:
               TIMESTAMP=$(date +%Y%m%d_%H%M%S)
               echo "=== STARTING AUTOMATED PRE-SYNC DATABASE BACKUP SNAPSHOT ==="
               echo "Backup timestamp: ${TIMESTAMP}"
-              
+
+              if ! mysqladmin ping -h mysql.database-dev.svc.cluster.local -u root -p"$MYSQL_ROOT_PASSWORD" --silent >/dev/null 2>&1; then
+                echo "ℹ️ MySQL (mysql.database-dev.svc.cluster.local) is not reachable yet (fresh cluster bootstrap); skipping pre-sync backup."
+                exit 0
+              fi
+
               mysqldump -h mysql.database-dev.svc.cluster.local -u root -p"$MYSQL_ROOT_PASSWORD" \
                 --all-databases --single-transaction --quick \
                 | gzip > /tmp/dhondoo_db_backup_${TIMESTAMP}.sql.gz
