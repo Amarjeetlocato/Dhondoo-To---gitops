@@ -6,6 +6,14 @@ springProfile: production
 timezone: UTC
 
 env:
+  - name: LOGGING_LEVEL_ROOT
+    value: "INFO"
+  - name: LOGGING_LEVEL_COM_WHOAMI
+    value: "INFO"
+  - name: LOGGING_LEVEL_HIBERNATE_SQL
+    value: "INFO"
+  - name: SPRING_JPA_SHOW_SQL
+    value: "false"
   - name: DB_URL
     value: "jdbc:mysql://mysql.database-dev.svc.cluster.local:3306/notification?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC&createDatabaseIfNotExist=true"
   - name: KAFKA_USERNAME

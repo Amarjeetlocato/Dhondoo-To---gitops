@@ -211,3 +211,88 @@ nc -zv 127.0.0.1 3306
 - **SSH Hostname:** VPS IP | **Username:** `root`
 - **MySQL Hostname:** `127.0.0.1` | **Port:** `3306` | **Username:** `root`
 - **Password:** `MYSQL_ROOT_PASSWORD` from `mysql-secret`
+
+---
+
+### G. Real-time Log Monitoring & Error Scanning (All Services & Notification Service)
+
+#### 1. Scan All Platform Services for Errors / Exceptions:
+```bash
+kubectl get pods -n platform --no-headers -o custom-columns=":metadata.name" | while read pod; do
+  echo "--- Checking $pod ---"
+  kubectl logs -n platform "$pod" --tail=100 | grep -i -E "error|exception|fail|fatal|stacktrace"
+done
+```
+
+#### 2. Notification Service Live Streaming Logs:
+```bash
+kubectl logs -n platform -l app.kubernetes.io/name=notification-service --tail=50 -f --prefix=true
+```
+
+---
+
+### H. Platform-Dev Safe Live Monitoring (Using `watch` to Avoid "Too Many Open Files")
+
+To avoid `too many open files` (`fsnotify watcher`) errors caused by continuous `kubectl logs -f`, use the `watch` polling method below for each microservice in `platform-dev`:
+
+- **1. Gateway Dev:**
+  ```bash
+  watch -n 5 "kubectl logs -n platform-dev deployment/gateway-dev-gateway --tail=50"
+  ```
+- **2. User Service Dev:**
+  ```bash
+  watch -n 5 "kubectl logs -n platform-dev deployment/user-service-dev-user-service --tail=50"
+  ```
+- **3. Shop Service Dev:**
+  ```bash
+  watch -n 5 "kubectl logs -n platform-dev deployment/shop-service-dev-shop-service --tail=50"
+  ```
+- **4. Order Service Dev:**
+  ```bash
+  watch -n 5 "kubectl logs -n platform-dev deployment/order-service-dev-order-service --tail=50"
+  ```
+- **5. Chat Service Dev:**
+  ```bash
+  watch -n 5 "kubectl logs -n platform-dev deployment/chat-service-dev-chat-service --tail=50"
+  ```
+- **6. Billing Service Dev:**
+  ```bash
+  watch -n 5 "kubectl logs -n platform-dev deployment/billing-service-dev-billing-service --tail=50"
+  ```
+- **7. Business Operation Service Dev:**
+  ```bash
+  watch -n 5 "kubectl logs -n platform-dev deployment/business-operation-service-dev-business-operation-service --tail=50"
+  ```
+- **8. Notification Service Dev:**
+  ```bash
+  watch -n 5 "kubectl logs -n platform-dev deployment/notification-service-dev-notification-service --tail=50"
+  ```
+- **9. SuperUser Service Dev:**
+  ```bash
+  watch -n 5 "kubectl logs -n platform-dev deployment/superuser-service-dev-superuser-service --tail=50"
+  ```
+- **10. Service Registry Dev:**
+  ```bash
+  watch -n 5 "kubectl logs -n platform-dev deployment/service-registry-dev-service-registry --tail=50"
+  ```
+
+---
+
+### I. Troubleshooting: "too many open files" / fsnotify watcher Error
+
+Agar live logs stream karte waqt yeh error aaye:
+`failed to create fsnotify watcher: too many open files`
+
+Iska matlab hai ki Linux server par file watchers (inotify) ya open file descriptor limit exceed ho gayi hai.
+
+#### Solution:
+VPS par yeh commands run karke limits increase karein:
+
+```bash
+# 1. Increase inotify watches limit permanently
+echo "fs.inotify.max_user_watches=524288" | sudo tee -a /etc/sysctl.conf
+sudo sysctl -p
+
+# 2. Increase open file descriptors limit for current session
+ulimit -n 65535
+```
