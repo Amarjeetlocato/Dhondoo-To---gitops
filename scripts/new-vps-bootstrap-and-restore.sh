@@ -700,6 +700,10 @@ log_ok "Strimzi Kafka cluster checked."
 # ------------------------------------------------------------------------------
 # 6. Restore Full MySQL Databases From Cloudflare R2 /Backup/
 # ------------------------------------------------------------------------------
+get_secret_key() {
+  kubectl get secret "$2" -n "$1" -o "jsonpath={.data.${3}}" 2>/dev/null | base64 -d 2>/dev/null || true
+}
+
 if [[ "$SKIP_DB_RESTORE" == "false" ]]; then
   log_info "Temporarily pausing app deployments during MySQL restore to prevent DDL race..."
   mapfile -t PAUSED_APPS < <(
@@ -719,10 +723,8 @@ if [[ "$SKIP_DB_RESTORE" == "false" ]]; then
   done
   kubectl scale deployment --all --replicas=0 -n platform 2>/dev/null || true
   kubectl scale deployment --all --replicas=0 -n platform-dev 2>/dev/null || true
-
-  get_secret_key() {
-    kubectl get secret "$2" -n "$1" -o "jsonpath={.data.${3}}" 2>/dev/null | base64 -d 2>/dev/null || true
-  }
+  kubectl wait --for=delete pod --all -n platform --timeout=60s >/dev/null 2>&1 || true
+  kubectl wait --for=delete pod --all -n platform-dev --timeout=60s >/dev/null 2>&1 || true
 
   R2_SECRET_NS=""
   for ns in database-dev platform platform-dev; do
@@ -816,6 +818,48 @@ run_kafka_sync_job() {
   fi
 }
 
+sync_mysql_users() {
+  local root_pass mysql_user mysql_pass sql=""
+  root_pass="$(get_secret_key database-dev mysql-secret MYSQL_ROOT_PASSWORD)"
+  if [[ -z "$root_pass" ]]; then
+    log_warn "MYSQL_ROOT_PASSWORD missing; skipping MySQL user grant sync."
+    return 0
+  fi
+
+  append_mysql_user_sql() {
+    local raw_user="$1" raw_pass="$2"
+    [[ -n "$raw_user" && -n "$raw_pass" ]] || return 0
+    local u_esc="${raw_user//\'/\'\'}"
+    local p_esc="${raw_pass//\'/\'\'}"
+    sql+="CREATE USER IF NOT EXISTS '${u_esc}'@'%' IDENTIFIED BY '${p_esc}';"$'\n'
+    sql+="ALTER USER '${u_esc}'@'%' IDENTIFIED BY '${p_esc}';"$'\n'
+    sql+="GRANT ALL PRIVILEGES ON *.* TO '${u_esc}'@'%' WITH GRANT OPTION;"$'\n'
+  }
+
+  mysql_user="$(get_secret_key database-dev mysql-secret MYSQL_USER)"
+  mysql_pass="$(get_secret_key database-dev mysql-secret MYSQL_PASSWORD)"
+  append_mysql_user_sql "$mysql_user" "$mysql_pass"
+  append_mysql_user_sql "whoami" "$mysql_pass"
+  append_mysql_user_sql "dhondoo" "$mysql_pass"
+  append_mysql_user_sql "Dhondoo" "$mysql_pass"
+
+  for ns in platform platform-dev; do
+    local u p
+    u="$(get_secret_key "$ns" common-secret DB_USERNAME)"
+    p="$(get_secret_key "$ns" common-secret DB_PASSWORD)"
+    append_mysql_user_sql "$u" "$p"
+  done
+
+  if [[ -n "$sql" ]]; then
+    sql+="FLUSH PRIVILEGES;"$'\n'
+    log_info "Synchronizing MySQL application user grants (Prod & Dev, case-sensitive)..."
+    printf '%s' "$sql" | kubectl exec -i -n database-dev "$MYSQL_POD" -- env MYSQL_PWD="$root_pass" mysql -u root
+    log_ok "MySQL user grants synchronized."
+  fi
+}
+
+sync_mysql_users
+
 log_info "Ensuring Kafka SCRAM credentials & ACLs are synchronized..."
 if [[ "$MODE" == "PROD-ONLY" || "$MODE" == "FULL-STACK" ]]; then
   run_kafka_sync_job "platform" "${REPO_DIR}/environments/production/secrets/platform/kafka-sync-job.yaml" "Prod"
@@ -827,16 +871,27 @@ fi
 # Re-enable Argo CD automated sync on paused applications
 restore_paused_apps
 
-# Scale & rollout restart active environments
+# Scale active environments cleanly (avoid RollingUpdate double-pod CPU surge on 4-vCPU nodes)
+start_env_deployments() {
+  local ns="$1"
+  local label="$2"
+  log_info "Starting ${label} pods in namespace '${ns}'..."
+  kubectl scale deployment --all --replicas=1 -n "$ns" 2>/dev/null || true
+  if [[ "$SKIP_DB_RESTORE" == "true" ]]; then
+    local bad_pods
+    bad_pods=$(kubectl get pods -n "$ns" --no-headers 2>/dev/null \
+      | awk '$2 !~ /^1\/1$/ || $3 != "Running" {print $1}')
+    if [[ -n "$bad_pods" ]]; then
+      echo "$bad_pods" | xargs -r kubectl delete pod -n "$ns" --wait=false >/dev/null 2>&1 || true
+    fi
+  fi
+}
+
 if [[ "$MODE" == "PROD-ONLY" || "$MODE" == "FULL-STACK" ]]; then
-  log_info "Starting & restarting Production pods in namespace 'platform'..."
-  kubectl scale deployment --all --replicas=1 -n platform 2>/dev/null || true
-  kubectl rollout restart deployment -n platform 2>/dev/null || true
+  start_env_deployments "platform" "Production"
 fi
 if [[ "$MODE" == "DEV-ONLY" || "$MODE" == "FULL-STACK" ]]; then
-  log_info "Starting & restarting Development pods in namespace 'platform-dev'..."
-  kubectl scale deployment --all --replicas=1 -n platform-dev 2>/dev/null || true
-  kubectl rollout restart deployment -n platform-dev 2>/dev/null || true
+  start_env_deployments "platform-dev" "Development"
 fi
 if [[ "$MODE" == "INFRA-ONLY" || "$MODE" == "DEV-ONLY" ]]; then
   kubectl scale deployment --all --replicas=0 -n platform 2>/dev/null || true
@@ -862,7 +917,7 @@ echo ""
 echo "  IMPORTANT NEXT STEPS:"
 echo "  1. Update DNS (Cloudflare) -> ${PUBLIC_IP}:"
 echo "     - api.dhondooto.com     (Production Gateway)"
-echo "     - dev-api.dhondooto.com (Development Gateway)"
+echo "     - dev-api.dhondooto.com (Development Gateway, if ingress.enabled=true)"
 echo "  2. If Git branch replicaCount differs from '${MODE}', run GitHub workflow"
 echo "     '.github/workflows/cluster-env-mode.yml' with Mode='${MODE}' so Argo CD selfHeal keeps it permanent."
 echo "  3. Verify cluster health, ingress & TLS certificates:"
