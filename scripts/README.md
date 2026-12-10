@@ -81,6 +81,41 @@ bash /root/new-vps-bootstrap-and-restore.sh \
   --git-token <GITHUB_PAT>
 ```
 
+### Option C: Fresh Rebuild Without Any DR Bundle (New Sealed Secrets Keypair)
+> **Note:** If you only lost the local `.tar.gz.enc` file but still have Cloudflare R2 credentials + your passphrase, use **Option A (`--from-r2`)** instead — the bundle is already stored in R2 `/DR-Bundles/`.
+
+If you have **neither** a local DR bundle **nor** an R2 bundle, the script can still bootstrap the cluster, but because GitOps `SealedSecret` manifests are encrypted with the old cluster's private key, you must re-seal them for the new cluster in 2 runs:
+
+1. **Run 1 — Bootstrap K3s, Argo CD & Generate New Sealed Secrets Cert:**
+   ```bash
+   bash /root/new-vps-bootstrap-and-restore.sh \
+     --mode PROD-ONLY \
+     --git-token <GITHUB_PAT>
+   ```
+   *(The script installs K3s, Argo CD, `dhondoo-root`, and Sealed Secrets, prints the **new public certificate** via `kubeseal --fetch-cert`, and stops because old `SealedSecret`s cannot auto-decrypt.)*
+
+2. **Update GitHub Secrets & Re-Seal via GitHub Actions:**
+   * Copy the printed certificate (`-----BEGIN CERTIFICATE----- ... -----END CERTIFICATE-----`) into GitHub Repository Settings → Secrets and variables → Actions:
+     * `SEALED_SECRETS_CERT` (Production / `main`)
+     * `DEV_SEALED_SECRETS_CERT` (Development / `development`)
+   * Run `.github/workflows/sealed-secrets.yml` (`main`) and `.github/workflows/sealed-secrets-dev.yml` (`development`), and wait ~1–3 minutes for Argo CD to sync the newly re-sealed secrets (`mysql-secret`, `common-secret`) into the cluster.
+
+3. **Run 2 — Complete MySQL Restore & Start Services:**
+   ```bash
+   # Restore latest MySQL backup from R2 + sync Kafka + start apps:
+   bash /root/new-vps-bootstrap-and-restore.sh \
+     --mode PROD-ONLY \
+     --git-token <GITHUB_PAT> \
+     --skip-k3s
+
+   # Or add --skip-db-restore if starting with a completely empty database:
+   bash /root/new-vps-bootstrap-and-restore.sh \
+     --mode PROD-ONLY \
+     --git-token <GITHUB_PAT> \
+     --skip-k3s \
+     --skip-db-restore
+   ```
+
 ### Supported `--mode` Options
 * `PROD-ONLY` — Production pods (`platform`) active, Development (`platform-dev`) scaled to `0`.
 * `DEV-ONLY` — Development pods (`platform-dev`) active, Production (`platform`) scaled to `0`.
