@@ -5,6 +5,16 @@ replicaCount: 1
 springProfile: production
 timezone: UTC
 
+env:
+  - name: LOGGING_LEVEL_ROOT
+    value: "INFO"
+  - name: LOGGING_LEVEL_COM_WHOAMI
+    value: "INFO"
+  - name: LOGGING_LEVEL_HIBERNATE_SQL
+    value: "INFO"
+  - name: SPRING_JPA_SHOW_SQL
+    value: "false"
+
 image:
   repository: whomaiamar/gateway
   tag: e5632694f2c819fecc269e1a5b6796d941a7baa0

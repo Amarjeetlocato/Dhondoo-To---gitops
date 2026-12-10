@@ -12,6 +12,14 @@ service:
   port: 8086
   targetPort: 8086
 env:
+  - name: LOGGING_LEVEL_ROOT
+    value: "INFO"
+  - name: LOGGING_LEVEL_COM_WHOAMI
+    value: "DEBUG"
+  - name: LOGGING_LEVEL_HIBERNATE_SQL
+    value: "DEBUG"
+  - name: SPRING_JPA_SHOW_SQL
+    value: "true"
   - name: DB_URL
     value: "jdbc:mysql://mysql.database-dev.svc.cluster.local:3306/dev_order?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC&createDatabaseIfNotExist=true"
   - name: KAFKA_USERNAME
