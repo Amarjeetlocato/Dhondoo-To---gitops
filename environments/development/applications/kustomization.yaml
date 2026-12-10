@@ -8,7 +8,6 @@ resources:
   - gateway.yaml
   - kafka.yaml
   - monitoring.yaml
-  - mysql.yaml
   - notification-service.yaml
   - order-service.yaml
   - service-registry.yaml
