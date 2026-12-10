@@ -610,7 +610,7 @@ log_ok "Argo CD Root App applied. Waiting for SealedSecrets, MySQL, and Kafka...
 # 5. Wait for Secrets, MySQL, and Strimzi Kafka
 # ------------------------------------------------------------------------------
 wait_for_secret() {
-  local ns="$1" name="$2" tries=60
+  local ns="$1" name="$2" tries=90
   log_info "Waiting for decrypted Secret ${ns}/${name}..."
   for ((i=1; i<=tries; i++)); do
     if kubectl get secret "$name" -n "$ns" >/dev/null 2>&1; then
