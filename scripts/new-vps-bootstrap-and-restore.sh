@@ -29,6 +29,7 @@ log_err()   { echo -e "${RED}[ERR]${NC}  $*" >&2; }
 REPO_URL="https://github.com/Amarjeetlocato/Dhondoo-To---gitops.git"
 REPO_DIR="/opt/Dhondoo-To---gitops"
 REPO_BRANCH="main"
+GIT_TOKEN="${GITHUB_PAT:-${GIT_TOKEN:-}}"
 MODE=""
 BUNDLE_PATH=""
 FROM_R2=false
@@ -52,6 +53,7 @@ Options:
   --from-r2              Download latest DR bundle from Cloudflare R2 /DR-Bundles/
   --passphrase <secret>  Passphrase to decrypt DR bundle (or set DR_BUNDLE_PASSPHRASE env var)
   --repo <url>           GitOps repository URL (default: ${REPO_URL})
+  --git-token <pat>      GitHub PAT for private GitOps repo clone & Argo CD (or set GITHUB_PAT env var)
   --dir <path>           Clone directory on VPS (default: ${REPO_DIR})
   --preflight-only       Run full hardware/CPU/OS/tool-version preflight validation and exit (read-only)
   --skip-preflight       Bypass hardware/OS compatibility preflight gate (not recommended)
@@ -68,6 +70,7 @@ while [[ $# -gt 0 ]]; do
     --from-r2) FROM_R2=true; shift ;;
     --passphrase) PASSPHRASE="$2"; shift 2 ;;
     --repo) REPO_URL="$2"; shift 2 ;;
+    --git-token) GIT_TOKEN="$2"; shift 2 ;;
     --dir) REPO_DIR="$2"; shift 2 ;;
     --preflight-only) PREFLIGHT_ONLY=true; shift ;;
     --skip-preflight) SKIP_PREFLIGHT=true; shift ;;
@@ -445,6 +448,11 @@ log_ok "Kubernetes cluster & tools ready (KUBECONFIG persisted in /root/.bashrc)
 # ------------------------------------------------------------------------------
 # 2. Clone or Update GitOps Repository
 # ------------------------------------------------------------------------------
+CLONE_URL="$REPO_URL"
+if [[ -n "$GIT_TOKEN" && "$REPO_URL" == https://* && "$REPO_URL" != *@* ]]; then
+  CLONE_URL="${REPO_URL/https:\/\//https:\/\/x-access-token:${GIT_TOKEN}@}"
+fi
+
 if [[ -d "${REPO_DIR}/.git" ]]; then
   log_info "Updating existing GitOps repository in ${REPO_DIR}..."
   git -C "$REPO_DIR" fetch origin
@@ -452,7 +460,18 @@ if [[ -d "${REPO_DIR}/.git" ]]; then
   git -C "$REPO_DIR" pull --ff-only origin "$REPO_BRANCH"
 else
   log_info "Cloning GitOps repository into ${REPO_DIR}..."
-  git clone --branch "$REPO_BRANCH" "$REPO_URL" "$REPO_DIR"
+  if ! GIT_TERMINAL_PROMPT=0 git clone --branch "$REPO_BRANCH" "$CLONE_URL" "$REPO_DIR" 2>/dev/null; then
+    if [[ -z "$GIT_TOKEN" && "$REPO_URL" == https://* ]]; then
+      log_warn "Private repo clone requires authentication (or pass --repo git@github.com:... / --git-token <PAT>)."
+      read -r -s -p "Enter GitHub Personal Access Token (repo read): " GIT_TOKEN
+      echo ""
+      CLONE_URL="${REPO_URL/https:\/\//https:\/\/x-access-token:${GIT_TOKEN}@}"
+      GIT_TERMINAL_PROMPT=0 git clone --branch "$REPO_BRANCH" "$CLONE_URL" "$REPO_DIR"
+    else
+      log_err "Failed to clone ${REPO_URL}."
+      exit 1
+    fi
+  fi
 fi
 cd "$REPO_DIR"
 log_ok "GitOps repo ready at ${REPO_DIR}"
@@ -516,10 +535,16 @@ if [[ -n "$BUNDLE_PATH" ]]; then
   tar -xzf "${WORK_DIR}/bundle.tar.gz" -C "${WORK_DIR}/extracted"
   RESTORE_SEALED_KEY=true
 
+  apply_sanitized_k8s_yaml() {
+    local yaml_file="$1"
+    yq 'del(.metadata.resourceVersion, .metadata.uid, .metadata.creationTimestamp, .metadata.managedFields, .metadata.selfLink, .metadata.annotations."kubectl.kubernetes.io/last-applied-configuration") | del(.items[].metadata.resourceVersion, .items[].metadata.uid, .items[].metadata.creationTimestamp, .items[].metadata.managedFields, .items[].metadata.selfLink, .items[].metadata.annotations."kubectl.kubernetes.io/last-applied-configuration")' "$yaml_file" \
+      | kubectl apply -f -
+  }
+
   if [[ -f "${WORK_DIR}/extracted/sealed-secrets-keys.yaml" ]]; then
     log_info "Pre-restoring Sealed Secrets master keys into namespace 'sealed-secrets'..."
     kubectl create namespace sealed-secrets --dry-run=client -o yaml | kubectl apply -f -
-    kubectl apply -f "${WORK_DIR}/extracted/sealed-secrets-keys.yaml"
+    apply_sanitized_k8s_yaml "${WORK_DIR}/extracted/sealed-secrets-keys.yaml"
     log_ok "Sealed Secrets master keys restored BEFORE Argo CD controller boot!"
   else
     log_err "sealed-secrets-keys.yaml missing inside DR bundle!"
@@ -528,11 +553,11 @@ if [[ -n "$BUNDLE_PATH" ]]; then
 
   # Optional: pre-restore TLS secrets if present
   for tls_file in tls-platform.yaml tls-platform-dev.yaml; do
-    if [[ -s "${WORK_DIR}/extracted/${tls_file}" ]]; then
+    if [[ -s "${WORK_DIR}/extracted/${tls_file}" ]] && grep -q "kind: Secret" "${WORK_DIR}/extracted/${tls_file}"; then
       ns="${tls_file#tls-}"
       ns="${ns%.yaml}"
       kubectl create namespace "$ns" --dry-run=client -o yaml | kubectl apply -f -
-      kubectl apply -f "${WORK_DIR}/extracted/${tls_file}" || true
+      apply_sanitized_k8s_yaml "${WORK_DIR}/extracted/${tls_file}" || true
     fi
   done
 else
@@ -552,6 +577,24 @@ helm upgrade --install argocd argo/argo-cd \
   -f "${REPO_DIR}/infrastructure/argocd/values.yaml" \
   --wait --timeout 10m
 log_ok "Argo CD is up and healthy."
+
+if [[ -s "${WORK_DIR}/extracted/argocd-repo-secrets.yaml" ]] && grep -q "kind: Secret" "${WORK_DIR}/extracted/argocd-repo-secrets.yaml"; then
+  log_info "Restoring Argo CD repository credentials from DR bundle..."
+  apply_sanitized_k8s_yaml "${WORK_DIR}/extracted/argocd-repo-secrets.yaml"
+  log_ok "Argo CD repository credentials restored."
+elif [[ -n "$GIT_TOKEN" ]]; then
+  log_info "Creating Argo CD private repository credential secret using provided GitHub token..."
+  kubectl create secret generic argocd-repo-dhondoo-gitops \
+    -n argocd \
+    --from-literal=type=git \
+    --from-literal=url="https://github.com/Amarjeetlocato/Dhondoo-To---gitops.git" \
+    --from-literal=username=x-access-token \
+    --from-literal=password="$GIT_TOKEN" \
+    --dry-run=client -o yaml \
+    | kubectl label --local -f - argocd.argoproj.io/secret-type=repository -o yaml \
+    | kubectl apply -f -
+  log_ok "Argo CD private repository secret configured."
+fi
 
 log_info "Applying bootstrap/root-app.yaml..."
 kubectl apply -f "${REPO_DIR}/bootstrap/root-app.yaml"
