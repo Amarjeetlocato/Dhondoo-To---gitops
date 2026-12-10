@@ -441,7 +441,13 @@ if [[ -f /etc/rancher/k3s/k3s.yaml ]]; then
   fi
 fi
 
-log_info "Waiting for Kubernetes node to become Ready..."
+log_info "Waiting for Kubernetes node to register and become Ready..."
+for _ in $(seq 1 30); do
+  if kubectl get nodes --no-headers 2>/dev/null | grep -q .; then
+    break
+  fi
+  sleep 2
+done
 kubectl wait --for=condition=Ready node --all --timeout=180s
 log_ok "Kubernetes cluster & tools ready (KUBECONFIG persisted in /root/.bashrc)."
 
@@ -661,17 +667,33 @@ log_ok "MySQL pod Ready: database-dev/${MYSQL_POD}"
 
 # Wait for Strimzi Kafka cluster
 log_info "Waiting for Strimzi Kafka cluster (dhondoo-kafka) in messaging..."
+for _ in $(seq 1 30); do
+  if kubectl get kafka/dhondoo-kafka -n messaging >/dev/null 2>&1; then
+    break
+  fi
+  sleep 5
+done
 kubectl wait kafka/dhondoo-kafka --for=condition=Ready -n messaging --timeout=600s || log_warn "Kafka Ready wait timed out; continuing to check broker..."
 log_ok "Strimzi Kafka cluster checked."
 
 # ------------------------------------------------------------------------------
 # 6. Restore Full MySQL Databases From Cloudflare R2 /Backup/
 # ------------------------------------------------------------------------------
+PAUSED_APPS=()
 if [[ "$SKIP_DB_RESTORE" == "false" ]]; then
   log_info "Temporarily pausing app deployments during MySQL restore to prevent DDL race..."
-  for app in dhondoo-root platform platform-dev; do
+  mapfile -t PAUSED_APPS < <(
+    {
+      echo "dhondoo-root"
+      echo "platform"
+      echo "platform-dev"
+      kubectl get applications -n argocd -o jsonpath='{range .items[?(@.spec.destination.namespace=="platform")]}{.metadata.name}{"\n"}{end}' 2>/dev/null || true
+      kubectl get applications -n argocd -o jsonpath='{range .items[?(@.spec.destination.namespace=="platform-dev")]}{.metadata.name}{"\n"}{end}' 2>/dev/null || true
+    } | awk 'NF && !seen[$0]++'
+  )
+  for app in "${PAUSED_APPS[@]}"; do
     if kubectl get application "$app" -n argocd >/dev/null 2>&1; then
-      kubectl patch application "$app" -n argocd --type merge -p '{"spec":{"syncPolicy":null}}' >/dev/null 2>&1 || true
+      kubectl patch application "$app" -n argocd --type merge -p '{"spec":{"syncPolicy":{"automated":null}}}' >/dev/null 2>&1 || true
     fi
   done
   kubectl scale deployment --all --replicas=0 -n platform 2>/dev/null || true
@@ -699,20 +721,25 @@ if [[ "$SKIP_DB_RESTORE" == "false" ]]; then
   R2_BUCKET="$(get_secret_key "$R2_SECRET_NS" common-secret CLOUDFLARE_R2_BUCKET_NAME)"
   MYSQL_ROOT_PASS="$(get_secret_key database-dev mysql-secret MYSQL_ROOT_PASSWORD)"
 
+  if ! command -v aws >/dev/null 2>&1; then
+    log_info "Installing AWS CLI v2 to download MySQL backup from Cloudflare R2..."
+    curl -fsSL "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o "${WORK_DIR}/awscliv2.zip"
+    unzip -q "${WORK_DIR}/awscliv2.zip" -d "${WORK_DIR}"
+    "${WORK_DIR}/aws/install" --update >/dev/null
+  fi
+
   log_info "Downloading latest MySQL backup from Cloudflare R2 (s3://${R2_BUCKET}/Backup/)..."
   DUMP_GZ="${WORK_DIR}/latest_restore.sql.gz"
-  POD_DL="dr-db-download-${RANDOM}"
-  kubectl run "$POD_DL" -n "$R2_SECRET_NS" --rm -i --restart=Never --image=amazon/aws-cli:latest --command -- /bin/sh -c "
-    set -euo pipefail
-    export AWS_ACCESS_KEY_ID='${R2_KEY}'
-    export AWS_SECRET_ACCESS_KEY='${R2_SECRET}'
-    export AWS_DEFAULT_REGION='auto'
-    ENDPOINT='https://${R2_ACCOUNT}.r2.cloudflarestorage.com'
-    LATEST=\$(aws --endpoint-url \"\$ENDPOINT\" s3 ls \"s3://${R2_BUCKET}/Backup/\" | grep 'dhondoo_db_backup_' | sort | tail -n 1 | awk '{print \$4}')
-    [ -n \"\$LATEST\" ] || { echo 'No backup found in R2' >&2; exit 1; }
-    echo \"Fetching: \$LATEST\" >&2
-    aws --endpoint-url \"\$ENDPOINT\" s3 cp \"s3://${R2_BUCKET}/Backup/\$LATEST\" -
-  " > "$DUMP_GZ"
+  R2_ENDPOINT="https://${R2_ACCOUNT}.r2.cloudflarestorage.com"
+  LATEST_BACKUP=$(AWS_ACCESS_KEY_ID="$R2_KEY" AWS_SECRET_ACCESS_KEY="$R2_SECRET" AWS_DEFAULT_REGION="auto" \
+    aws --endpoint-url "$R2_ENDPOINT" s3 ls "s3://${R2_BUCKET}/Backup/" | grep 'dhondoo_db_backup_' | sort | tail -n 1 | awk '{print $4}')
+  if [[ -z "$LATEST_BACKUP" ]]; then
+    log_err "No backup found in Cloudflare R2 s3://${R2_BUCKET}/Backup/!"
+    exit 1
+  fi
+  log_info "Fetching: ${LATEST_BACKUP}"
+  AWS_ACCESS_KEY_ID="$R2_KEY" AWS_SECRET_ACCESS_KEY="$R2_SECRET" AWS_DEFAULT_REGION="auto" \
+    aws --endpoint-url "$R2_ENDPOINT" s3 cp "s3://${R2_BUCKET}/Backup/${LATEST_BACKUP}" "$DUMP_GZ"
 
   gzip -t "$DUMP_GZ"
   log_ok "Downloaded & verified R2 MySQL backup ($(du -h "$DUMP_GZ" | awk '{print $1}'))."
@@ -752,12 +779,14 @@ if [[ "$MODE" == "DEV-ONLY" || "$MODE" == "FULL-STACK" ]]; then
   kubectl wait --for=condition=complete job/kafka-credentials-sync-dev -n platform-dev --timeout=180s || log_warn "Dev kafka-credentials-sync-dev still running/retrying."
 fi
 
-# Re-enable Argo CD automated sync on dhondoo-root, platform & platform-dev
-for app in dhondoo-root platform platform-dev; do
-  if kubectl get application "$app" -n argocd >/dev/null 2>&1; then
-    kubectl patch application "$app" -n argocd --type merge -p '{"spec":{"syncPolicy":{"automated":{"prune":true,"selfHeal":true},"syncOptions":["CreateNamespace=true"]}}}' >/dev/null 2>&1 || true
-  fi
-done
+# Re-enable Argo CD automated sync on paused applications
+if (( ${#PAUSED_APPS[@]} > 0 )); then
+  for app in "${PAUSED_APPS[@]}"; do
+    if kubectl get application "$app" -n argocd >/dev/null 2>&1; then
+      kubectl patch application "$app" -n argocd --type merge -p '{"spec":{"syncPolicy":{"automated":{"prune":true,"selfHeal":true}}}}' >/dev/null 2>&1 || true
+    fi
+  done
+fi
 
 # Scale & rollout restart active environments
 if [[ "$MODE" == "PROD-ONLY" || "$MODE" == "FULL-STACK" ]]; then
