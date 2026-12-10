@@ -7,10 +7,12 @@ resources:
   - ingress.yaml
   - messaging.yaml
   - platform.yaml
+  - ns-platform-dev.yaml
   - security.yaml
   - network-policy.yaml
   - resource-quota.yaml
   - mysql-service-alias.yaml
 
   - configmaps
+  - dev-configmaps
   - storage
