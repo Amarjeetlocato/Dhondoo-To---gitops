@@ -55,10 +55,6 @@ kube-prometheus-stack:
           memory: 256Mi
   grafana:
     enabled: true
-    admin:
-      existingSecret: monitoring-dev-grafana-admin
-      userKey: admin-user
-      passwordKey: admin-password
     replicas: 1
     resources:
       requests:
