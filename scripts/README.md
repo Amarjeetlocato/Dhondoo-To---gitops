@@ -22,9 +22,9 @@
 # Option 1: Copy from old VPS or local machine via scp
 scp scripts/new-vps-bootstrap-and-restore.sh root@<NEW_VPS_IP>:/root/
 
-# Option 2: Download directly on new VPS using a GitHub Personal Access Token (read-only)
-curl -fsSL -H "Authorization: Bearer <GITHUB_PAT>" \
-  https://raw.githubusercontent.com/Amarjeetlocato/Dhondoo-To---gitops/main/scripts/new-vps-bootstrap-and-restore.sh \
+# Option 2: Download directly on new VPS using a GitHub Personal Access Token (cache-busted, read-only)
+curl -fsSL -H "Authorization: Bearer <GITHUB_PAT>" -H "Cache-Control: no-cache" \
+  "https://raw.githubusercontent.com/Amarjeetlocato/Dhondoo-To---gitops/main/scripts/new-vps-bootstrap-and-restore.sh?nocache=$(date +%s)" \
   -o /root/new-vps-bootstrap-and-restore.sh
 
 # Run read-only hardware/CPU/OS/tool-version validation:
