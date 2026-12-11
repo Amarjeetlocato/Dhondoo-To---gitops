@@ -860,6 +860,25 @@ sync_mysql_users() {
 
 sync_mysql_users
 
+ensure_database_common_secret() {
+  if kubectl get secret common-secret -n database-dev >/dev/null 2>&1; then
+    return 0
+  fi
+  for src_ns in platform-dev platform; do
+    if [[ -n "$(get_secret_key "$src_ns" common-secret CLOUDFLARE_R2_BUCKET_NAME)" ]]; then
+      log_info "Copying ${src_ns}/common-secret to database-dev for mysql-daily-backup CronJob..."
+      kubectl get secret common-secret -n "$src_ns" -o json \
+        | jq 'del(.metadata.uid, .metadata.resourceVersion, .metadata.creationTimestamp, .metadata.ownerReferences, .metadata.annotations["kubectl.kubernetes.io/last-applied-configuration"]) | .metadata.namespace = "database-dev"' \
+        | kubectl apply -f - >/dev/null
+      log_ok "database-dev/common-secret ready."
+      return 0
+    fi
+  done
+  log_warn "common-secret with R2 keys not found in platform/platform-dev; mysql-daily-backup CronJob will need it."
+}
+
+ensure_database_common_secret
+
 log_info "Ensuring Kafka SCRAM credentials & ACLs are synchronized..."
 if [[ "$MODE" == "PROD-ONLY" || "$MODE" == "FULL-STACK" ]]; then
   run_kafka_sync_job "platform" "${REPO_DIR}/environments/production/secrets/platform/kafka-sync-job.yaml" "Prod"
