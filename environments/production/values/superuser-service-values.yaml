@@ -1,19 +1,9 @@
 # environments/production/values/superuser-service-values.yaml
 
 replicaCount: 1
-
 springProfile: production
 timezone: UTC
-
 env:
-  - name: LOGGING_LEVEL_ROOT
-    value: "INFO"
-  - name: LOGGING_LEVEL_COM_WHOAMI
-    value: "INFO"
-  - name: LOGGING_LEVEL_HIBERNATE_SQL
-    value: "INFO"
-  - name: SPRING_JPA_SHOW_SQL
-    value: "false"
   - name: DB_URL
     value: "jdbc:mysql://mysql.database-dev.svc.cluster.local:3306/superuser?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC&createDatabaseIfNotExist=true"
   - name: KAFKA_USERNAME
@@ -42,28 +32,22 @@ env:
     value: "$(POD_IP)"
   - name: EUREKA_INSTANCE_PREFER_IP_ADDRESS
     value: "true"
-
 image:
   repository: whomaiamar/superuser-service
-  tag: 20d3a63c5b0f7d2e6a1cb138900efa1f3211160f
+  tag: e5632694f2c819fecc269e1a5b6796d941a7baa0
   pullPolicy: IfNotPresent
-
 service:
   type: ClusterIP
   port: 8088
   targetPort: 8088
-
 configMap:
   commonName: common-config
   existingName: superuser-service-config
-
 secret:
   commonName: common-secret
   existingName: superuser-service-secret
-
 serviceAccount:
   create: true
-
 resources:
   requests:
     cpu: 50m
@@ -71,14 +55,12 @@ resources:
   limits:
     cpu: 500m
     memory: 1Gi
-
 autoscaling:
   enabled: false
   minReplicas: 3
   maxReplicas: 10
   targetCPUUtilizationPercentage: 70
   targetMemoryUtilizationPercentage: 80
-
   behavior:
     enabled: true
     scaleUp:
@@ -91,7 +73,6 @@ autoscaling:
         - type: Pods
           value: 2
           periodSeconds: 60
-
     scaleDown:
       stabilizationWindowSeconds: 300
       selectPolicy: Min
@@ -99,26 +80,21 @@ autoscaling:
         - type: Percent
           value: 25
           periodSeconds: 60
-
 pdb:
   enabled: false
   minAvailable: 2
-
 topologySpreadConstraints:
   enabled: true
   maxSkew: 1
   topologyKey: kubernetes.io/hostname
   whenUnsatisfiable: ScheduleAnyway
-
 podAntiAffinity:
   enabled: true
   type: preferred
   weight: 100
   topologyKey: kubernetes.io/hostname
-
 ingress:
   enabled: false
-
 probes:
   startup:
     enabled: true
@@ -128,7 +104,6 @@ probes:
     periodSeconds: 5
     failureThreshold: 36
     successThreshold: 1
-
   readiness:
     enabled: true
     path: /actuator/health/readiness
@@ -137,7 +112,6 @@ probes:
     periodSeconds: 10
     failureThreshold: 6
     successThreshold: 1
-
   liveness:
     enabled: true
     path: /actuator/health/liveness
@@ -146,7 +120,6 @@ probes:
     periodSeconds: 20
     failureThreshold: 3
     successThreshold: 1
-
 securityContext:
   runAsNonRoot: true
   runAsUser: 1000
@@ -154,9 +127,7 @@ securityContext:
   fsGroup: 1000
   allowPrivilegeEscalation: false
   readOnlyRootFilesystem: false
-
 terminationGracePeriodSeconds: 30
-
 lifecycle:
   enabled: true
   preStop:
@@ -165,22 +136,19 @@ lifecycle:
       - /bin/sh
       - -c
       - sleep 5
-
 strategy:
   type: RollingUpdate
   rollingUpdate:
     maxUnavailable: 1
     maxSurge: 0
-
 minReadySeconds: 10
 revisionHistoryLimit: 10
-
 java:
   enabled: true
   options: "-XX:MaxRAMPercentage=70 -XX:InitialRAMPercentage=25 -XX:+UseG1GC"
-
 nodeSelector: {}
 tolerations: []
 affinity: {}
 imagePullSecrets: []
-podAnnotations: {}
+podAnnotations:
+  rollout-trigger: deploy-e5632694f2c819fecc269e1a5b6796d941a7baa0-2026-12-05T21:42:45Z

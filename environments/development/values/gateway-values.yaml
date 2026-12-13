@@ -33,10 +33,6 @@ configMap:
     SPRING_CLOUD_GATEWAY_HTTPCLIENT_CONNECT_TIMEOUT: "10000"
     SPRING_CLOUD_GATEWAY_HTTPCLIENT_RESPONSE_TIMEOUT: "60s"
     MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE: "health,info,metrics,prometheus"
-    LOGGING_LEVEL_ROOT: "INFO"
-    LOGGING_LEVEL_COM_WHOAMI: "DEBUG"
-    LOGGING_LEVEL_HIBERNATE_SQL: "DEBUG"
-    SPRING_JPA_SHOW_SQL: "true"
 secret:
   enabled: false
   existingName: gateway-secret
@@ -106,4 +102,4 @@ lifecycle:
       - -c
       - sleep 5
 podAnnotations:
-  rollout-trigger: deploy-658539f9bbc2e7b9a6ad8a4dac460c4947395cfa-2026-12-12T05:38:16Z
+  rollout-trigger: deploy-e5632694f2c819fecc269e1a5b6796d941a7baa0-2026-11-29T19:57:41Z
