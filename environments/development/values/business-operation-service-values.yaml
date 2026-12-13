@@ -3,7 +3,7 @@ springProfile: kubernetes
 timezone: UTC
 env:
   - name: DB_URL
-    value: "jdbc:mysql://mysql.database-dev.svc.cluster.local:3306/business_operation?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC&createDatabaseIfNotExist=true"
+    value: "jdbc:mysql://mysql.database-dev.svc.cluster.local:3306/dev_business_operation?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC&createDatabaseIfNotExist=true"
   - name: KAFKA_USERNAME
     valueFrom:
       secretKeyRef:

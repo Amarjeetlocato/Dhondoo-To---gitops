@@ -12,7 +12,6 @@ resources:
   - network-policy.yaml
   - resource-quota.yaml
   - mysql-service-alias.yaml
-
   - configmaps
   - dev-configmaps
   - storage
