@@ -34,7 +34,7 @@ env:
     value: "true"
 image:
   repository: whomaiamar/user-registry
-  tag: e5632694f2c819fecc269e1a5b6796d941a7baa0
+  tag: d3777b0d0242d1ffe0972bc44bd15bf888099aad
   pullPolicy: IfNotPresent
 service:
   type: ClusterIP
@@ -151,4 +151,4 @@ tolerations: []
 affinity: {}
 imagePullSecrets: []
 podAnnotations:
-  rollout-trigger: deploy-e5632694f2c819fecc269e1a5b6796d941a7baa0-2026-12-05T21:42:45Z
+  rollout-trigger: deploy-d3777b0d0242d1ffe0972bc44bd15bf888099aad-2026-12-16T19:57:43Z
