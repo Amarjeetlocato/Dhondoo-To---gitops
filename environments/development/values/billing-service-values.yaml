@@ -50,7 +50,7 @@ env:
         key: RAZORPAY_KEY_SECRET
 image:
   repository: whomaiamar/billing-service
-  tag: 35ace890a2df7194f9e7f60ff1236208d720b712
+  tag: e832f22f81f2ab7110569cd77549fa09814a082d
   pullPolicy: Always
 service:
   type: ClusterIP
@@ -112,4 +112,4 @@ lifecycle:
       - -c
       - sleep 5
 podAnnotations:
-  rollout-trigger: deploy-35ace890a2df7194f9e7f60ff1236208d720b712-2026-12-13T17:24:03Z
+  rollout-trigger: deploy-e832f22f81f2ab7110569cd77549fa09814a082d-2026-12-16T17:17:36Z
