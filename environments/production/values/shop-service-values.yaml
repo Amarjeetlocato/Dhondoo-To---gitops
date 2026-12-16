@@ -34,7 +34,7 @@ env:
     value: "true"
 image:
   repository: whomaiamar/shop-service
-  tag: 4b078e4519182072539a7da27e84c4e764b8b745
+  tag: 658539f9bbc2e7b9a6ad8a4dac460c4947395cfa
   pullPolicy: IfNotPresent
 service:
   type: ClusterIP
@@ -151,4 +151,4 @@ tolerations: []
 affinity: {}
 imagePullSecrets: []
 podAnnotations:
-  rollout-trigger: deploy-4b078e4519182072539a7da27e84c4e764b8b745-2026-12-05T21:42:45Z
+  rollout-trigger: deploy-658539f9bbc2e7b9a6ad8a4dac460c4947395cfa-2026-12-16T19:57:43Z
