@@ -33,12 +33,7 @@ env:
     valueFrom:
       secretKeyRef:
         name: user-service-kafka-secret
-  - name: KAFKA_CERT_PASSWORD
-    valueFrom:
-      secretKeyRef:
-        name: dhondoo-services
-        key: user.password
-        optional: true
+        key: KAFKA_PASSWORD
   - name: SPRING_KAFKA_BOOTSTRAP_SERVERS
     value: "dhondoo-kafka-kafka-bootstrap.messaging.svc.cluster.local:9093"
   - name: SPRING_KAFKA_PROPERTIES_SECURITY_PROTOCOL
@@ -48,13 +43,13 @@ env:
   - name: SPRING_KAFKA_PROPERTIES_SSL_TRUSTSTORE_TYPE
     value: PKCS12
   - name: SPRING_KAFKA_PROPERTIES_SSL_TRUSTSTORE_PASSWORD
-    value: "$(KAFKA_CERT_PASSWORD)"
+    value: ""
   - name: SPRING_KAFKA_PROPERTIES_SSL_KEYSTORE_LOCATION
     value: /etc/kafka-certs/user.p12
   - name: SPRING_KAFKA_PROPERTIES_SSL_KEYSTORE_TYPE
     value: PKCS12
   - name: SPRING_KAFKA_PROPERTIES_SSL_KEYSTORE_PASSWORD
-    value: "$(KAFKA_CERT_PASSWORD)"
+    value: ""
   - name: POD_IP
     valueFrom:
       fieldRef:
