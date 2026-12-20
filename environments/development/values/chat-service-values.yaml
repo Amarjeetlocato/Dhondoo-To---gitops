@@ -5,7 +5,7 @@ springProfile: kubernetes
 timezone: UTC
 image:
   repository: whomaiamar/chat-service
-  tag: faba3e95fe39064e32a028e5989ca220cbbbde60
+  tag: 299b922ce7fd6d19b368c3dafb5f1ad8b8fd72ba
   pullPolicy: Always
 service:
   type: ClusterIP
@@ -108,4 +108,4 @@ lifecycle:
       - -c
       - sleep 5
 podAnnotations:
-  rollout-trigger: deploy-faba3e95fe39064e32a028e5989ca220cbbbde60-2026-12-20T10:10:54Z
+  rollout-trigger: deploy-299b922ce7fd6d19b368c3dafb5f1ad8b8fd72ba-2026-12-20T18:19:18Z
