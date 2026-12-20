@@ -22,14 +22,28 @@ env:
       secretKeyRef:
         name: billing-service-kafka-secret
         key: KAFKA_PASSWORD
+  - name: KAFKA_CERT_PASSWORD
+    valueFrom:
+      secretKeyRef:
+        name: dhondoo-services
+        key: user.password
+        optional: true
   - name: SPRING_KAFKA_BOOTSTRAP_SERVERS
     value: "dhondoo-kafka-kafka-bootstrap.messaging.svc.cluster.local:9093"
   - name: SPRING_KAFKA_PROPERTIES_SECURITY_PROTOCOL
     value: SSL
+  - name: SPRING_KAFKA_PROPERTIES_SSL_TRUSTSTORE_LOCATION
+    value: /etc/kafka-certs/ca.p12
   - name: SPRING_KAFKA_PROPERTIES_SSL_TRUSTSTORE_TYPE
     value: PKCS12
+  - name: SPRING_KAFKA_PROPERTIES_SSL_TRUSTSTORE_PASSWORD
+    value: ""
+  - name: SPRING_KAFKA_PROPERTIES_SSL_KEYSTORE_LOCATION
+    value: /etc/kafka-certs/user.p12
   - name: SPRING_KAFKA_PROPERTIES_SSL_KEYSTORE_TYPE
     value: PKCS12
+  - name: SPRING_KAFKA_PROPERTIES_SSL_KEYSTORE_PASSWORD
+    value: ""
   - name: POD_IP
     valueFrom:
       fieldRef:
@@ -50,7 +64,7 @@ env:
         key: RAZORPAY_KEY_SECRET
 image:
   repository: whomaiamar/billing-service
-  tag: 35ace890a2df7194f9e7f60ff1236208d720b712
+  tag: 299b922ce7fd6d19b368c3dafb5f1ad8b8fd72ba
   pullPolicy: Always
 service:
   type: ClusterIP
@@ -112,4 +126,4 @@ lifecycle:
       - -c
       - sleep 5
 podAnnotations:
-  rollout-trigger: deploy-35ace890a2df7194f9e7f60ff1236208d720b712-2026-12-13T17:24:03Z
+  rollout-trigger: deploy-299b922ce7fd6d19b368c3dafb5f1ad8b8fd72ba-2026-12-20T18:19:44Z

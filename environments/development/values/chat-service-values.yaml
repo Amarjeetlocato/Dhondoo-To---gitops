@@ -5,7 +5,7 @@ springProfile: kubernetes
 timezone: UTC
 image:
   repository: whomaiamar/chat-service
-  tag: 658539f9bbc2e7b9a6ad8a4dac460c4947395cfa
+  tag: 299b922ce7fd6d19b368c3dafb5f1ad8b8fd72ba
   pullPolicy: Always
 service:
   type: ClusterIP
@@ -32,14 +32,28 @@ env:
       secretKeyRef:
         name: chat-kafka-secret
         key: KAFKA_PASSWORD
+  - name: KAFKA_CERT_PASSWORD
+    valueFrom:
+      secretKeyRef:
+        name: dhondoo-services
+        key: user.password
+        optional: true
   - name: SPRING_KAFKA_BOOTSTRAP_SERVERS
     value: "dhondoo-kafka-kafka-bootstrap.messaging.svc.cluster.local:9093"
   - name: SPRING_KAFKA_PROPERTIES_SECURITY_PROTOCOL
     value: SSL
+  - name: SPRING_KAFKA_PROPERTIES_SSL_TRUSTSTORE_LOCATION
+    value: /etc/kafka-certs/ca.p12
   - name: SPRING_KAFKA_PROPERTIES_SSL_TRUSTSTORE_TYPE
     value: PKCS12
+  - name: SPRING_KAFKA_PROPERTIES_SSL_TRUSTSTORE_PASSWORD
+    value: ""
+  - name: SPRING_KAFKA_PROPERTIES_SSL_KEYSTORE_LOCATION
+    value: /etc/kafka-certs/user.p12
   - name: SPRING_KAFKA_PROPERTIES_SSL_KEYSTORE_TYPE
     value: PKCS12
+  - name: SPRING_KAFKA_PROPERTIES_SSL_KEYSTORE_PASSWORD
+    value: ""
   - name: POD_IP
     valueFrom:
       fieldRef:
@@ -108,4 +122,4 @@ lifecycle:
       - -c
       - sleep 5
 podAnnotations:
-  rollout-trigger: deploy-658539f9bbc2e7b9a6ad8a4dac460c4947395cfa-2026-12-12T05:38:16Z
+  rollout-trigger: deploy-299b922ce7fd6d19b368c3dafb5f1ad8b8fd72ba-2026-12-20T18:19:18Z

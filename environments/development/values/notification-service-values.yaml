@@ -5,7 +5,7 @@ springProfile: kubernetes
 timezone: UTC
 image:
   repository: whomaiamar/notification-service
-  tag: 911112b543f5672aedb660330274071009adc471
+  tag: 299b922ce7fd6d19b368c3dafb5f1ad8b8fd72ba
   pullPolicy: Always
 service:
   type: ClusterIP
@@ -42,16 +42,28 @@ env:
       secretKeyRef:
         name: notification-kafka-secret
         key: KAFKA_PASSWORD
+  - name: KAFKA_CERT_PASSWORD
+    valueFrom:
+      secretKeyRef:
+        name: dhondoo-services
+        key: user.password
+        optional: true
   - name: SPRING_KAFKA_BOOTSTRAP_SERVERS
     value: "dhondoo-kafka-kafka-bootstrap.messaging.svc.cluster.local:9093"
   - name: SPRING_KAFKA_PROPERTIES_SECURITY_PROTOCOL
     value: SSL
+  - name: SPRING_KAFKA_PROPERTIES_SSL_TRUSTSTORE_LOCATION
+    value: /etc/kafka-certs/ca.p12
   - name: SPRING_KAFKA_PROPERTIES_SSL_TRUSTSTORE_TYPE
     value: PKCS12
+  - name: SPRING_KAFKA_PROPERTIES_SSL_TRUSTSTORE_PASSWORD
+    value: ""
+  - name: SPRING_KAFKA_PROPERTIES_SSL_KEYSTORE_LOCATION
+    value: /etc/kafka-certs/user.p12
   - name: SPRING_KAFKA_PROPERTIES_SSL_KEYSTORE_TYPE
     value: PKCS12
-  - name: SPRING_KAFKA_PROPERTIES_SASL_JAAS_CONFIG
-    value: 'org.apache.kafka.common.security.scram.ScramLoginModule required username="$(KAFKA_USERNAME)" password="$(KAFKA_PASSWORD)";'
+  - name: SPRING_KAFKA_PROPERTIES_SSL_KEYSTORE_PASSWORD
+    value: ""
   - name: POD_IP
     valueFrom:
       fieldRef:
@@ -131,4 +143,4 @@ extraVolumeMounts:
     mountPath: /app/firebase-config.json
     subPath: firebase-config.json
 podAnnotations:
-  rollout-trigger: deploy-911112b543f5672aedb660330274071009adc471-2026-12-13T18:29:10Z
+  rollout-trigger: deploy-299b922ce7fd6d19b368c3dafb5f1ad8b8fd72ba-2026-12-20T18:20:22Z
