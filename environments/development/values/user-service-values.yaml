@@ -33,14 +33,28 @@ env:
     valueFrom:
       secretKeyRef:
         name: user-service-kafka-secret
-        key: KAFKA_PASSWORD  - name: SPRING_KAFKA_BOOTSTRAP_SERVERS
-    value: "dhondoo-kafka-kafka-bootstrap.messaging.svc.cluster.local:9092"
+  - name: KAFKA_CERT_PASSWORD
+    valueFrom:
+      secretKeyRef:
+        name: dhondoo-services
+        key: user.password
+        optional: true
+  - name: SPRING_KAFKA_BOOTSTRAP_SERVERS
+    value: "dhondoo-kafka-kafka-bootstrap.messaging.svc.cluster.local:9093"
   - name: SPRING_KAFKA_PROPERTIES_SECURITY_PROTOCOL
-    value: SASL_PLAINTEXT
-  - name: SPRING_KAFKA_PROPERTIES_SASL_MECHANISM
-    value: SCRAM-SHA-512
-  - name: SPRING_KAFKA_PROPERTIES_SASL_JAAS_CONFIG
-    value: 'org.apache.kafka.common.security.scram.ScramLoginModule required username="$(KAFKA_USERNAME)" password="$(KAFKA_PASSWORD)";'
+    value: SSL
+  - name: SPRING_KAFKA_PROPERTIES_SSL_TRUSTSTORE_LOCATION
+    value: /etc/kafka-certs/ca.p12
+  - name: SPRING_KAFKA_PROPERTIES_SSL_TRUSTSTORE_TYPE
+    value: PKCS12
+  - name: SPRING_KAFKA_PROPERTIES_SSL_TRUSTSTORE_PASSWORD
+    value: "$(KAFKA_CERT_PASSWORD)"
+  - name: SPRING_KAFKA_PROPERTIES_SSL_KEYSTORE_LOCATION
+    value: /etc/kafka-certs/user.p12
+  - name: SPRING_KAFKA_PROPERTIES_SSL_KEYSTORE_TYPE
+    value: PKCS12
+  - name: SPRING_KAFKA_PROPERTIES_SSL_KEYSTORE_PASSWORD
+    value: "$(KAFKA_CERT_PASSWORD)"
   - name: POD_IP
     valueFrom:
       fieldRef:

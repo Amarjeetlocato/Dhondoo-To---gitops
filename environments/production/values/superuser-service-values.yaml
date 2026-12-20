@@ -15,7 +15,7 @@ env:
     valueFrom:
       secretKeyRef:
         name: superuser-service-kafka-secret
-        key: KAFKA_PASSWORD  - name: SPRING_KAFKA_BOOTSTRAP_SERVERS
+  - name: SPRING_KAFKA_BOOTSTRAP_SERVERS
     value: "dhondoo-kafka-kafka-bootstrap.messaging.svc.cluster.local:9092"
   - name: SPRING_KAFKA_PROPERTIES_SECURITY_PROTOCOL
     value: SASL_PLAINTEXT
