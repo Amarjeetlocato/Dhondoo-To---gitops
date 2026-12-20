@@ -2,12 +2,12 @@
 #
 replicaCount: 1
 podAnnotations:
-  rollout-trigger: "deploy-aec1d1850902a76f807e60ad6fa12f13b623d28b-2026-12-17T19:21:52Z"
+  rollout-trigger: "deploy-299b922ce7fd6d19b368c3dafb5f1ad8b8fd72ba-2026-12-20T18:19:28Z"
 springProfile: kubernetes
 timezone: UTC
 image:
   repository: whomaiamar/user-registry
-  tag: aec1d1850902a76f807e60ad6fa12f13b623d28b
+  tag: 299b922ce7fd6d19b368c3dafb5f1ad8b8fd72ba
   pullPolicy: Always
 service:
   type: ClusterIP
