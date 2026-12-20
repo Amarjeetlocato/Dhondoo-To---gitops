@@ -156,10 +156,14 @@ spec:
 
       {{- end }}
 
-      {{- with .Values.extraVolumes }}
       volumes:
+        - name: kafka-certs
+          secret:
+            secretName: dhondoo-services
+            optional: true
+        {{- with .Values.extraVolumes }}
         {{- toYaml . | nindent 8 }}
-      {{- end }}
+        {{- end }}
 
       containers:
 
@@ -240,10 +244,13 @@ spec:
 
           {{- end }}
 
-          {{- with .Values.extraVolumeMounts }}
           volumeMounts:
+            - name: kafka-certs
+              mountPath: /etc/kafka-certs
+              readOnly: true
+            {{- with .Values.extraVolumeMounts }}
             {{- toYaml . | nindent 12 }}
-          {{- end }}
+            {{- end }}
 
           {{- if $lifecycle.enabled }}
 

@@ -175,6 +175,13 @@ env: []
 
 envFrom: []
 
-extraVolumes: []
+extraVolumes:
+  - name: kafka-certs
+    secret:
+      secretName: dhondoo-services
+      optional: true
 
-extraVolumeMounts: []
+extraVolumeMounts:
+  - name: kafka-certs
+    mountPath: /etc/kafka-certs
+    readOnly: true
