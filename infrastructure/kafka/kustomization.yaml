@@ -56,3 +56,11 @@ resources:
   - kafka-topic-shop-dlt.yaml
   - kafka-topic-user-dlt.yaml
   - kafka-topic-superuser-dlt.yaml
+  - kafka-topic-dev-notification-dlt.yaml
+  - kafka-topic-dev-notification-topic-dlt.yaml
+  - kafka-topic-dev-chat-dlt.yaml
+  - kafka-topic-dev-billing-dlt.yaml
+  - kafka-topic-dev-business-operation-dlt.yaml
+  - kafka-topic-dev-order-dlt.yaml
+  - kafka-topic-dev-shop-dlt.yaml
+  - kafka-topic-dev-user-dlt.yaml
