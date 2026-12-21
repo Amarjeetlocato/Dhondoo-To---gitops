@@ -16,15 +16,9 @@ env:
   - name: SPRING_KAFKA_PROPERTIES_SECURITY_PROTOCOL
     value: SSL
   - name: SPRING_KAFKA_PROPERTIES_SSL_TRUSTSTORE_LOCATION
-    value: /etc/kafka-certs/user.p12
+    value: /etc/kafka-certs/ca.crt
   - name: SPRING_KAFKA_PROPERTIES_SSL_TRUSTSTORE_TYPE
-    value: PKCS12
-  - name: SPRING_KAFKA_PROPERTIES_SSL_TRUSTSTORE_PASSWORD
-    valueFrom:
-      secretKeyRef:
-        name: dhondoo-services
-        key: user.password
-        optional: true
+    value: PEM
   - name: SPRING_KAFKA_PROPERTIES_SSL_KEYSTORE_LOCATION
     value: /etc/kafka-certs/user.p12
   - name: SPRING_KAFKA_PROPERTIES_SSL_KEYSTORE_TYPE
