@@ -32,7 +32,7 @@ env:
   - name: SPRING_KAFKA_PROPERTIES_SECURITY_PROTOCOL
     value: SSL
   - name: SPRING_KAFKA_PROPERTIES_SSL_TRUSTSTORE_LOCATION
-    value: /etc/kafka-certs/ca.crt
+    value: /etc/kafka-ca/ca.crt
   - name: SPRING_KAFKA_PROPERTIES_SSL_TRUSTSTORE_TYPE
     value: PEM
   - name: SPRING_KAFKA_PROPERTIES_SSL_KEYSTORE_LOCATION

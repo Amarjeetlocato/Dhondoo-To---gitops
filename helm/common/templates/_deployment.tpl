@@ -161,6 +161,10 @@ spec:
           secret:
             secretName: dhondoo-services
             optional: true
+        - name: kafka-ca
+          secret:
+            secretName: dhondoo-kafka-cluster-ca-cert
+            optional: true
         {{- with .Values.extraVolumes }}
         {{- toYaml . | nindent 8 }}
         {{- end }}
@@ -247,6 +251,9 @@ spec:
           volumeMounts:
             - name: kafka-certs
               mountPath: /etc/kafka-certs
+              readOnly: true
+            - name: kafka-ca
+              mountPath: /etc/kafka-ca
               readOnly: true
             {{- with .Values.extraVolumeMounts }}
             {{- toYaml . | nindent 12 }}
