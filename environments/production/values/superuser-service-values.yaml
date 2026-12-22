@@ -45,7 +45,7 @@ env:
     value: "true"
 image:
   repository: whomaiamar/superuser-service
-  tag: d3777b0d0242d1ffe0972bc44bd15bf888099aad
+  tag: c37cefcc552f3f7b796d53af758b83958c9d697f
   pullPolicy: IfNotPresent
 service:
   type: ClusterIP
@@ -162,4 +162,4 @@ tolerations: []
 affinity: {}
 imagePullSecrets: []
 podAnnotations:
-  rollout-trigger: deploy-d3777b0d0242d1ffe0972bc44bd15bf888099aad-2026-12-16T19:57:43Z
+  rollout-trigger: deploy-c37cefcc552f3f7b796d53af758b83958c9d697f-2026-12-22T19:01:14Z
