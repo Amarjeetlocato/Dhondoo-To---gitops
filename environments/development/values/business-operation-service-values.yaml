@@ -45,7 +45,7 @@ env:
     value: "true"
 image:
   repository: whomaiamar/business-operation-service
-  tag: 276b405082d9b2ed2ba7e39cfb0465038cd726f0
+  tag: c37cefcc552f3f7b796d53af758b83958c9d697f
   pullPolicy: Always
 service:
   type: ClusterIP
@@ -107,4 +107,4 @@ lifecycle:
       - -c
       - sleep 5
 podAnnotations:
-  rollout-trigger: deploy-276b405082d9b2ed2ba7e39cfb0465038cd726f0-2026-12-21T21:48:28Z
+  rollout-trigger: deploy-c37cefcc552f3f7b796d53af758b83958c9d697f-2026-12-22T08:00:13Z
