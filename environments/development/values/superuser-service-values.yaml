@@ -5,7 +5,7 @@ springProfile: kubernetes
 timezone: UTC
 image:
   repository: whomaiamar/superuser-service
-  tag: 25a07dade67a0c7d6a337e7c6264ae285b0d3bbb
+  tag: c37cefcc552f3f7b796d53af758b83958c9d697f
   pullPolicy: Always
 service:
   type: ClusterIP
@@ -113,4 +113,4 @@ lifecycle:
       - -c
       - sleep 5
 podAnnotations:
-  rollout-trigger: deploy-25a07dade67a0c7d6a337e7c6264ae285b0d3bbb-2026-12-21T20:43:14Z
+  rollout-trigger: deploy-c37cefcc552f3f7b796d53af758b83958c9d697f-2026-12-22T07:59:03Z
