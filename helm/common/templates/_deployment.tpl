@@ -217,10 +217,10 @@ spec:
             {{- toYaml . | nindent 12 }}
             {{- end }}
 
-                    {{- if or .Values.envFrom $configMap.enabled $configMap.commonName $configMap.existingName $secret.commonName $secret.existingName }}
-
           envFrom:
-
+            - configMapRef:
+                name: common-config
+                optional: true
             {{- with .Values.envFrom }}
             {{- toYaml . | nindent 12 }}
             {{- end }}
