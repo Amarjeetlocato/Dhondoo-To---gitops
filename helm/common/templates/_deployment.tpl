@@ -161,6 +161,10 @@ spec:
           secret:
             secretName: dhondoo-services
             optional: true
+        - name: kafka-ca
+          secret:
+            secretName: dhondoo-kafka-cluster-ca-cert
+            optional: true
         {{- with .Values.extraVolumes }}
         {{- toYaml . | nindent 8 }}
         {{- end }}
@@ -213,10 +217,10 @@ spec:
             {{- toYaml . | nindent 12 }}
             {{- end }}
 
-                    {{- if or .Values.envFrom $configMap.enabled $configMap.commonName $configMap.existingName $secret.commonName $secret.existingName }}
-
           envFrom:
-
+            - configMapRef:
+                name: common-config
+                optional: true
             {{- with .Values.envFrom }}
             {{- toYaml . | nindent 12 }}
             {{- end }}
@@ -247,6 +251,9 @@ spec:
           volumeMounts:
             - name: kafka-certs
               mountPath: /etc/kafka-certs
+              readOnly: true
+            - name: kafka-ca
+              mountPath: /etc/kafka-ca
               readOnly: true
             {{- with .Values.extraVolumeMounts }}
             {{- toYaml . | nindent 12 }}

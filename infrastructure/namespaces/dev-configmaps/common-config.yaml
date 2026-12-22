@@ -18,3 +18,22 @@ data:
   LOG_LEVEL: INFO
 
   TZ: UTC
+
+  # Dynamic Kafka Development Topic Overrides (dev-* topics)
+  KAFKA_TOPIC_USER_EVENTS: dev-user-events
+  KAFKA_TOPIC_CUSTOMER_EVENTS: dev-customer-events
+  KAFKA_TOPIC_LOCATION_EVENTS: dev-location-events
+  KAFKA_TOPIC_BUSINESS_EVENTS: dev-business-events
+  KAFKA_TOPIC_SHOP_EVENTS: dev-shop-events
+  KAFKA_TOPIC_PRODUCT_EVENTS: dev-product-events
+  KAFKA_TOPIC_SERVICE_EVENTS: dev-service-events
+  KAFKA_TOPIC_REEL_EVENTS: dev-reel-events
+  KAFKA_TOPIC_ORDER_EVENTS: dev-order-events
+  KAFKA_TOPIC_CHAT_EVENTS: dev-chat-events
+  KAFKA_TOPIC_NOTIFICATION_EVENTS: dev-notification-events
+  KAFKA_TOPIC_NOTIFICATION_TOPIC: dev-notification-topic
+  KAFKA_TOPIC_BILLING_EVENTS: dev-billing-events
+  KAFKA_TOPIC_PAYMENT_EVENTS: dev-payment-events
+  KAFKA_TOPIC_BUSINESS_OPERATION_EVENTS: dev-business-operation-events
+  KAFKA_TOPIC_DEVICE_TOKEN_EVENTS: dev-device-token-events
+  KAFKA_TOPIC_FOLLOW_EVENTS: dev-follow-events

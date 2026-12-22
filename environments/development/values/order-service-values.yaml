@@ -5,7 +5,7 @@ springProfile: kubernetes
 timezone: UTC
 image:
   repository: whomaiamar/order-service
-  tag: 299b922ce7fd6d19b368c3dafb5f1ad8b8fd72ba
+  tag: c37cefcc552f3f7b796d53af758b83958c9d697f
   pullPolicy: Always
 service:
   type: ClusterIP
@@ -27,31 +27,30 @@ env:
       secretKeyRef:
         name: order-service-kafka-secret
         key: KAFKA_USERNAME
-  - name: KAFKA_PASSWORD
-    valueFrom:
-      secretKeyRef:
-  - name: KAFKA_CERT_PASSWORD
-    valueFrom:
-      secretKeyRef:
-        name: dhondoo-services
-        key: user.password
-        optional: true
   - name: SPRING_KAFKA_BOOTSTRAP_SERVERS
     value: "dhondoo-kafka-kafka-bootstrap.messaging.svc.cluster.local:9093"
   - name: SPRING_KAFKA_PROPERTIES_SECURITY_PROTOCOL
     value: SSL
   - name: SPRING_KAFKA_PROPERTIES_SSL_TRUSTSTORE_LOCATION
-    value: /etc/kafka-certs/user.p12
+    value: /etc/kafka-ca/ca.p12
   - name: SPRING_KAFKA_PROPERTIES_SSL_TRUSTSTORE_TYPE
     value: PKCS12
   - name: SPRING_KAFKA_PROPERTIES_SSL_TRUSTSTORE_PASSWORD
-    value: "$(KAFKA_CERT_PASSWORD)"
+    valueFrom:
+      secretKeyRef:
+        name: dhondoo-kafka-cluster-ca-cert
+        key: ca.password
+        optional: true
   - name: SPRING_KAFKA_PROPERTIES_SSL_KEYSTORE_LOCATION
     value: /etc/kafka-certs/user.p12
   - name: SPRING_KAFKA_PROPERTIES_SSL_KEYSTORE_TYPE
     value: PKCS12
   - name: SPRING_KAFKA_PROPERTIES_SSL_KEYSTORE_PASSWORD
-    value: "$(KAFKA_CERT_PASSWORD)"
+    valueFrom:
+      secretKeyRef:
+        name: dhondoo-services
+        key: user.password
+        optional: true
   - name: POD_IP
     valueFrom:
       fieldRef:
@@ -120,4 +119,4 @@ lifecycle:
       - -c
       - sleep 5
 podAnnotations:
-  rollout-trigger: deploy-299b922ce7fd6d19b368c3dafb5f1ad8b8fd72ba-2026-12-20T18:19:33Z
+  rollout-trigger: deploy-c37cefcc552f3f7b796d53af758b83958c9d697f-2026-12-22T07:59:47Z
