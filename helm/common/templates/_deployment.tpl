@@ -246,8 +246,6 @@ spec:
                 name: {{ $secret.existingName }}
             {{- end }}
 
-          {{- end }}
-
           volumeMounts:
             - name: kafka-certs
               mountPath: /etc/kafka-certs
