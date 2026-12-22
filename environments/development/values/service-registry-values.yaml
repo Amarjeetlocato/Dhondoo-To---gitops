@@ -14,7 +14,7 @@ env:
     value: "true"
 image:
   repository: whomaiamar/service-registry
-  tag: "e832f22f81f2ab7110569cd77549fa09814a082d"
+  tag: "c37cefcc552f3f7b796d53af758b83958c9d697f"
   pullPolicy: Always
 service:
   type: ClusterIP
@@ -83,4 +83,4 @@ lifecycle:
       - -c
       - sleep 5
 podAnnotations:
-  rollout-trigger: deploy-e832f22f81f2ab7110569cd77549fa09814a082d-2026-12-16T17:17:47Z
+  rollout-trigger: deploy-c37cefcc552f3f7b796d53af758b83958c9d697f-2026-12-22T07:59:14Z
