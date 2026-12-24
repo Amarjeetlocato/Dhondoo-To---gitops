@@ -162,4 +162,4 @@ tolerations: []
 affinity: {}
 imagePullSecrets: []
 podAnnotations:
-  rollout-trigger: deploy-3c18f947489dca83f6f0dc7505a6c5e40b53f76c-2026-12-24T16:01:00Z
+  rollout-trigger: deploy-3c18f947489dca83f6f0dc7505a6c5e40b53f76c-2026-12-24T18:51:31Z
