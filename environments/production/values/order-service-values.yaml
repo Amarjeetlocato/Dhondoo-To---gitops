@@ -45,7 +45,7 @@ env:
     value: "true"
 image:
   repository: whomaiamar/order-service
-  tag: 276b405082d9b2ed2ba7e39cfb0465038cd726f0
+  tag: 3c18f947489dca83f6f0dc7505a6c5e40b53f76c
   pullPolicy: IfNotPresent
 service:
   type: ClusterIP
@@ -162,4 +162,4 @@ tolerations: []
 affinity: {}
 imagePullSecrets: []
 podAnnotations:
-  rollout-trigger: deploy-c37cefcc552f3f7b796d53af758b83958c9d697f-2026-12-23T20:34:37Z
+  rollout-trigger: deploy-3c18f947489dca83f6f0dc7505a6c5e40b53f76c-2026-12-24T13:59:41Z

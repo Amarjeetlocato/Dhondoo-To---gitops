@@ -47,7 +47,7 @@ env:
     value: "true"
 image:
   repository: whomaiamar/notification-service
-  tag: 276b405082d9b2ed2ba7e39cfb0465038cd726f0
+  tag: ae9a404deb2c0829ab6a1ea08baefb6ae9b4c7ca
   pullPolicy: IfNotPresent
 service:
   type: ClusterIP
@@ -164,4 +164,4 @@ tolerations: []
 affinity: {}
 imagePullSecrets: []
 podAnnotations:
-  rollout-trigger: deploy-276b405082d9b2ed2ba7e39cfb0465038cd726f0-2026-12-23T20:34:00Z
+  rollout-trigger: deploy-ae9a404deb2c0829ab6a1ea08baefb6ae9b4c7ca-2026-12-24T13:59:41Z
