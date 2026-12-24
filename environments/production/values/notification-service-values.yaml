@@ -47,7 +47,7 @@ env:
     value: "true"
 image:
   repository: whomaiamar/notification-service
-  tag: 911112b543f5672aedb660330274071009adc471
+  tag: c37cefcc552f3f7b796d53af758b83958c9d697f
   pullPolicy: IfNotPresent
 service:
   type: ClusterIP

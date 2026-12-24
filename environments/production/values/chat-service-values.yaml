@@ -45,7 +45,7 @@ env:
     value: "true"
 image:
   repository: whomaiamar/chat-service
-  tag: 658539f9bbc2e7b9a6ad8a4dac460c4947395cfa
+  tag: c37cefcc552f3f7b796d53af758b83958c9d697f
   pullPolicy: IfNotPresent
 service:
   type: ClusterIP

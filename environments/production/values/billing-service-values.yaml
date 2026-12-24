@@ -63,7 +63,7 @@ env:
         key: RAZORPAY_KEY_SECRET
 image:
   repository: whomaiamar/billing-service
-  tag: 35ace890a2df7194f9e7f60ff1236208d720b712
+  tag: c37cefcc552f3f7b796d53af758b83958c9d697f
   pullPolicy: IfNotPresent
 service:
   type: ClusterIP

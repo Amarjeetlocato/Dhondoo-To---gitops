@@ -45,7 +45,7 @@ env:
     value: "true"
 image:
   repository: whomaiamar/user-registry
-  tag: d3777b0d0242d1ffe0972bc44bd15bf888099aad
+  tag: c37cefcc552f3f7b796d53af758b83958c9d697f
   pullPolicy: IfNotPresent
 service:
   type: ClusterIP
