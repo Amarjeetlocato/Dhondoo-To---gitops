@@ -1,11 +1,11 @@
 # environments/development/values/order-service-values.yaml
 #
-replicaCount: 1
+replicaCount: 0
 springProfile: kubernetes
 timezone: UTC
 image:
   repository: whomaiamar/order-service
-  tag: c37cefcc552f3f7b796d53af758b83958c9d697f
+  tag: 3c18f947489dca83f6f0dc7505a6c5e40b53f76c
   pullPolicy: Always
 service:
   type: ClusterIP
@@ -119,4 +119,4 @@ lifecycle:
       - -c
       - sleep 5
 podAnnotations:
-  rollout-trigger: deploy-c37cefcc552f3f7b796d53af758b83958c9d697f-2026-12-22T07:59:47Z
+  rollout-trigger: deploy-3c18f947489dca83f6f0dc7505a6c5e40b53f76c-2026-12-23T19:37:33Z

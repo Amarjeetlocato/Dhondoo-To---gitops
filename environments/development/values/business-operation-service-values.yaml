@@ -1,4 +1,4 @@
-replicaCount: 1
+replicaCount: 0
 springProfile: kubernetes
 timezone: UTC
 env:
@@ -51,7 +51,7 @@ env:
     value: "true"
 image:
   repository: whomaiamar/business-operation-service
-  tag: c37cefcc552f3f7b796d53af758b83958c9d697f
+  tag: cf3cec364fa74233e4ca9c364de360166973f2cc
   pullPolicy: Always
 service:
   type: ClusterIP
@@ -113,4 +113,4 @@ lifecycle:
       - -c
       - sleep 5
 podAnnotations:
-  rollout-trigger: deploy-c37cefcc552f3f7b796d53af758b83958c9d697f-2026-12-22T08:00:13Z
+  rollout-trigger: deploy-cf3cec364fa74233e4ca9c364de360166973f2cc-2026-12-22T14:50:41Z
