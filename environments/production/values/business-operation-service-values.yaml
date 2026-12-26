@@ -53,7 +53,7 @@ env:
     value: "true"
 image:
   repository: whomaiamar/business-operation-service
-  tag: cf3cec364fa74233e4ca9c364de360166973f2cc
+  tag: ea8fb585a76c181c25ca49b25b2f72bc49f39160
   pullPolicy: IfNotPresent
 service:
   type: ClusterIP
@@ -166,4 +166,4 @@ java:
   enabled: true
   options: "-XX:MaxRAMPercentage=70 -XX:InitialRAMPercentage=25 -XX:+UseG1GC"
 podAnnotations:
-  rollout-trigger: deploy-cf3cec364fa74233e4ca9c364de360166973f2cc-2026-12-24T13:59:41Z
+  rollout-trigger: deploy-ea8fb585a76c181c25ca49b25b2f72bc49f39160-2026-12-26T13:56:58Z

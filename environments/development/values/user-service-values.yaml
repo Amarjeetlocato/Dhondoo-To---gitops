@@ -2,7 +2,7 @@
 #
 replicaCount: 0
 podAnnotations:
-  rollout-trigger: "deploy-ea8fb585a76c181c25ca49b25b2f72bc49f39160-2026-12-26T13:35:16Z"
+  rollout-trigger: "deploy-ea8fb585a76c181c25ca49b25b2f72bc49f39160-2026-12-26T13:56:58Z"
 springProfile: kubernetes
 timezone: UTC
 image:

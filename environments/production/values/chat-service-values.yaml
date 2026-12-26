@@ -45,7 +45,7 @@ env:
     value: "true"
 image:
   repository: whomaiamar/chat-service
-  tag: 50f1491f4e36c2f98d3ed6ad3e98e71efb0e5931
+  tag: ea8fb585a76c181c25ca49b25b2f72bc49f39160
   pullPolicy: IfNotPresent
 service:
   type: ClusterIP
@@ -162,4 +162,4 @@ tolerations: []
 affinity: {}
 imagePullSecrets: []
 podAnnotations:
-  rollout-trigger: deploy-50f1491f4e36c2f98d3ed6ad3e98e71efb0e5931-2026-12-24T13:59:41Z
+  rollout-trigger: deploy-ea8fb585a76c181c25ca49b25b2f72bc49f39160-2026-12-26T13:56:58Z
