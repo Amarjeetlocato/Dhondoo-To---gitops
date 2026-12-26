@@ -5,7 +5,7 @@ springProfile: production
 timezone: UTC
 image:
   repository: whomaiamar/service-registry
-  tag: c37cefcc552f3f7b796d53af758b83958c9d697f
+  tag: ea8fb585a76c181c25ca49b25b2f72bc49f39160
   pullPolicy: IfNotPresent
 service:
   type: ClusterIP
@@ -123,4 +123,4 @@ tolerations: []
 affinity: {}
 imagePullSecrets: []
 podAnnotations:
-  rollout-trigger: deploy-c37cefcc552f3f7b796d53af758b83958c9d697f-2026-12-22T19:01:14Z
+  rollout-trigger: deploy-ea8fb585a76c181c25ca49b25b2f72bc49f39160-2026-12-26T13:50:31Z
