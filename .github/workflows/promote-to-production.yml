@@ -20,14 +20,14 @@ on:
           - service-registry
 
       custom_tag:
-        description: 'Optional: Specific Docker tag to deploy (Leave blank to promote current dev tag)'
+        description: 'Optional: Specific Docker tag to deploy (Leave blank to auto-fetch Latest Tag from Docker Hub)'
         required: false
         default: ''
 
       reason:
         description: 'Reason / Release Notes for Production Deployment'
         required: true
-        default: 'Verified in Dev, ready for Production'
+        default: 'Verified ready for Production'
 
 permissions:
   contents: write
@@ -63,11 +63,21 @@ jobs:
           IMAGE_REPO=$(yq '.image.repository' "$DEV_FILE")
           DEV_TAG=$(yq '.image.tag' "$DEV_FILE")
           PROD_TAG=$(yq '.image.tag' "$PROD_FILE")
+          TARGET_TAG=""
 
           if [ -n "${{ github.event.inputs.custom_tag }}" ]; then
             TARGET_TAG="${{ github.event.inputs.custom_tag }}"
+            echo "📌 Using Custom Tag provided by user: $TARGET_TAG"
           else
-            TARGET_TAG="$DEV_TAG"
+            echo "🔍 Querying Docker Hub for absolute latest tag of $IMAGE_REPO..."
+            DOCKER_HUB_TAG=$(curl -sL "https://hub.docker.com/v2/repositories/${IMAGE_REPO}/tags?page_size=1" | yq -p json '.results[0].name' 2>/dev/null || true)
+            if [ -n "$DOCKER_HUB_TAG" ] && [ "$DOCKER_HUB_TAG" != "null" ]; then
+              TARGET_TAG="$DOCKER_HUB_TAG"
+              echo "🐳 Docker Hub Latest Tag: $TARGET_TAG"
+            else
+              echo "⚠️ Fallback to Dev file tag: $DEV_TAG"
+              TARGET_TAG="$DEV_TAG"
+            fi
           fi
 
           echo "image_repo=$IMAGE_REPO" >> "$GITHUB_OUTPUT"
@@ -122,12 +132,17 @@ jobs:
         run: |
           SERVICE="${{ github.event.inputs.service }}"
           PROD_FILE="environments/production/values/${SERVICE}-values.yaml"
+          DEV_FILE="environments/development/values/${SERVICE}-values.yaml"
           TARGET_TAG="${{ needs.prepare-promotion.outputs.target_tag }}"
           TIMESTAMP=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
 
           echo "Promoting $SERVICE to tag $TARGET_TAG in Production..."
           yq -i ".image.tag = \"$TARGET_TAG\"" "$PROD_FILE"
           yq -i ".podAnnotations.rollout-trigger = \"deploy-$TARGET_TAG-$TIMESTAMP\"" "$PROD_FILE"
+
+          # Synchronize Dev file as well so Dev stays updated
+          yq -i ".image.tag = \"$TARGET_TAG\"" "$DEV_FILE"
+          yq -i ".podAnnotations.rollout-trigger = \"deploy-$TARGET_TAG-$TIMESTAMP\"" "$DEV_FILE"
 
           echo "Updated Production Helm values:"
           cat "$PROD_FILE" | grep -A 5 "image:"
@@ -142,8 +157,9 @@ jobs:
           SERVICE="${{ github.event.inputs.service }}"
           TARGET_TAG="${{ needs.prepare-promotion.outputs.target_tag }}"
           PROD_FILE="environments/production/values/${SERVICE}-values.yaml"
+          DEV_FILE="environments/development/values/${SERVICE}-values.yaml"
 
-          git add "$PROD_FILE"
+          git add "$PROD_FILE" "$DEV_FILE"
           if git diff --cached --quiet; then
             echo "Production is already on tag $TARGET_TAG."
             exit 0

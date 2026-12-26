@@ -3,10 +3,19 @@ name: Promote ALL Services from Dev to Production (1-Click Bulk Release)
 on:
   workflow_dispatch:
     inputs:
+      source:
+        description: 'Select Image Tag Source'
+        required: true
+        type: choice
+        default: 'Latest Tag from Docker Hub (Recommended)'
+        options:
+          - 'Latest Tag from Docker Hub (Recommended)'
+          - 'Candidate Tag from Dev Environment'
+
       reason:
         description: 'Release Notes / Reason for Full Production Promotion'
         required: true
-        default: '1-Click Bulk Release: Promote all microservices from Dev to Production'
+        default: '1-Click Bulk Release: Promote all microservices to Production'
 
 permissions:
   contents: write
@@ -22,12 +31,12 @@ jobs:
       - name: Checkout GitOps Repository
         uses: actions/checkout@v4
 
-      - name: Install yq
+      - name: Install yq & jq
         uses: mikefarah/yq@v4.44.3
         with:
           cmd: yq
 
-      - name: Promote All Services (Dev -> Prod)
+      - name: Promote All Services to Production
         shell: bash
         run: |
           set -euo pipefail
@@ -45,13 +54,15 @@ jobs:
             "service-registry"
           )
 
+          SOURCE_OPTION="${{ github.event.inputs.source }}"
           TIMESTAMP=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
           UPDATED_COUNT=0
           SKIPPED_COUNT=0
 
           echo "========================================================="
-          echo "🚀 STARTING 1-CLICK BULK PROMOTION (DEV -> PROD)"
-          echo "Reason: ${{ github.event.inputs.reason }}"
+          echo "🚀 STARTING 1-CLICK BULK PROMOTION"
+          echo "Tag Source Mode: $SOURCE_OPTION"
+          echo "Reason:          ${{ github.event.inputs.reason }}"
           echo "========================================================="
 
           for SERVICE in "${SERVICES[@]}"; do
@@ -66,26 +77,49 @@ jobs:
             IMAGE_REPO=$(yq '.image.repository' "$DEV_FILE")
             DEV_TAG=$(yq '.image.tag' "$DEV_FILE")
             PROD_TAG=$(yq '.image.tag' "$PROD_FILE")
+            TARGET_TAG=""
+
+            if [[ "$SOURCE_OPTION" == *"Docker Hub"* ]]; then
+              echo "🔍 Querying Docker Hub for latest tag of $IMAGE_REPO..."
+              DOCKER_HUB_TAG=$(curl -sL "https://hub.docker.com/v2/repositories/${IMAGE_REPO}/tags?page_size=1" | yq -p json '.results[0].name' 2>/dev/null || true)
+
+              if [ -n "$DOCKER_HUB_TAG" ] && [ "$DOCKER_HUB_TAG" != "null" ]; then
+                TARGET_TAG="$DOCKER_HUB_TAG"
+                echo "🐳 Docker Hub Latest Tag: $TARGET_TAG"
+              else
+                echo "⚠️ Failed to fetch tag from Docker Hub, falling back to Dev tag: $DEV_TAG"
+                TARGET_TAG="$DEV_TAG"
+              fi
+            else
+              TARGET_TAG="$DEV_TAG"
+            fi
 
             echo "---------------------------------------------------------"
             echo "Service:           $SERVICE"
             echo "Image Repository:  $IMAGE_REPO"
-            echo "Dev Candidate Tag: $DEV_TAG"
+            echo "Target Tag:        $TARGET_TAG"
             echo "Current Prod Tag:  $PROD_TAG"
 
-            if [ "$DEV_TAG" == "$PROD_TAG" ]; then
-              echo "ℹ️ $SERVICE is already up-to-date on tag $DEV_TAG."
+            if [ "$TARGET_TAG" == "$PROD_TAG" ]; then
+              echo "ℹ️ $SERVICE is already up-to-date on tag $TARGET_TAG."
               continue
             fi
 
-            FULL_IMAGE="${IMAGE_REPO}:${DEV_TAG}"
+            FULL_IMAGE="${IMAGE_REPO}:${TARGET_TAG}"
             echo "🔍 Validating image existence on Docker Registry: $FULL_IMAGE..."
 
             if docker manifest inspect "$FULL_IMAGE" > /dev/null 2>&1; then
               echo "✅ Image $FULL_IMAGE verified on Docker Registry!"
-              echo "🔄 Updating $SERVICE from $PROD_TAG -> $DEV_TAG"
-              yq -i ".image.tag = \"$DEV_TAG\"" "$PROD_FILE"
-              yq -i ".podAnnotations.rollout-trigger = \"deploy-$DEV_TAG-$TIMESTAMP\"" "$PROD_FILE"
+              echo "🔄 Updating Production $SERVICE from $PROD_TAG -> $TARGET_TAG"
+              yq -i ".image.tag = \"$TARGET_TAG\"" "$PROD_FILE"
+              yq -i ".podAnnotations.rollout-trigger = \"deploy-$TARGET_TAG-$TIMESTAMP\"" "$PROD_FILE"
+
+              # Synchronize Development file tag as well if Docker Hub latest was used
+              if [[ "$SOURCE_OPTION" == *"Docker Hub"* ]]; then
+                yq -i ".image.tag = \"$TARGET_TAG\"" "$DEV_FILE"
+                yq -i ".podAnnotations.rollout-trigger = \"deploy-$TARGET_TAG-$TIMESTAMP\"" "$DEV_FILE"
+              fi
+
               UPDATED_COUNT=$((UPDATED_COUNT + 1))
             else
               echo "❌ WARNING: Image $FULL_IMAGE was NOT found on Docker Registry!"
@@ -98,7 +132,7 @@ jobs:
           echo "========================================================="
           echo "Summary of Bulk Promotion:"
           echo "Services successfully promoted: $UPDATED_COUNT"
-          echo "Services skipped (image missing): $SKIPPED_COUNT"
+          echo "Services skipped (up-to-date or missing): $SKIPPED_COUNT"
           echo "========================================================="
 
       - name: Commit & Push Promotion Changes to GitOps Main
@@ -108,13 +142,13 @@ jobs:
           git config user.name "Dhondoo Bulk Promotion Bot"
           git config user.email "actions@github.com"
 
-          git add environments/production/values/*.yaml
+          git add environments/production/values/*.yaml environments/development/values/*.yaml
           if git diff --cached --quiet; then
-            echo "All production services are already up-to-date with dev tags."
+            echo "All production services are already up-to-date."
             exit 0
           fi
 
-          git commit -m "promote(prod-all): bulk deploy dev tags to production [Release: ${{ github.event.inputs.reason }}]"
+          git commit -m "promote(prod-all): bulk deploy tags to production [Release: ${{ github.event.inputs.reason }}]"
 
           for attempt in 1 2 3 4 5; do
             echo "Push attempt $attempt..."
