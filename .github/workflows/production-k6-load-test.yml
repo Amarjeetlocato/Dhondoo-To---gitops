@@ -1,6 +1,9 @@
 name: Production Load Testing (k6)
 
 on:
+  push:
+    paths:
+      - '.github/workflows/production-k6-load-test.yml'
   workflow_dispatch:
     inputs:
       target_url:
@@ -48,7 +51,7 @@ jobs:
         uses: grafana/k6-action@v0.4.0
         with:
           filename: tests/load-testing/scenarios/production-read-test.js
-          flags: --env TARGET_URL=${{ github.event.inputs.target_url }} --env VUS=${{ github.event.inputs.vus }} --env DURATION=${{ github.event.inputs.duration }} --summary-export=k6-summary.json
+          flags: --env TARGET_URL=${{ github.event.inputs.target_url || 'https://api.dhondooto.com' }} --env VUS=${{ github.event.inputs.vus || '20' }} --env DURATION=${{ github.event.inputs.duration || '1m' }} --summary-export=k6-summary.json
         continue-on-error: true
 
       - name: Create Load Test Job Summary
@@ -56,9 +59,9 @@ jobs:
         run: |
           echo "## 📊 k6 Production Load Test Summary" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
-          echo "- **Target URL:** \`${{ github.event.inputs.target_url }}\`" >> $GITHUB_STEP_SUMMARY
-          echo "- **Virtual Users (VUs):** \`${{ github.event.inputs.vus }}\`" >> $GITHUB_STEP_SUMMARY
-          echo "- **Peak Duration:** \`${{ github.event.inputs.duration }}\`" >> $GITHUB_STEP_SUMMARY
+          echo "- **Target URL:** \`${{ github.event.inputs.target_url || 'https://api.dhondooto.com' }}\`" >> $GITHUB_STEP_SUMMARY
+          echo "- **Virtual Users (VUs):** \`${{ github.event.inputs.vus || '20' }}\`" >> $GITHUB_STEP_SUMMARY
+          echo "- **Peak Duration:** \`${{ github.event.inputs.duration || '1m' }}\`" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
           echo "### 🔍 Results Overview" >> $GITHUB_STEP_SUMMARY
           
