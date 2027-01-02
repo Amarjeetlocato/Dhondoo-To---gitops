@@ -47,11 +47,22 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Setup k6 CLI
-        uses: grafana/k6-action@v0.4.0
-        with:
-          filename: tests/load-testing/scenarios/production-read-test.js
-          flags: --env TARGET_URL=${{ github.event.inputs.target_url || 'https://api.dhondooto.com' }} --env VUS=${{ github.event.inputs.vus || '20' }} --env DURATION=${{ github.event.inputs.duration || '1m' }} --summary-export=k6-summary.json
+      - name: Install k6 CLI
+        run: |
+          sudo gpg -k || true
+          sudo gpg --no-default-keyring --keyring /usr/share/keyrings/k6-archive-keyring.gpg --keyserver hkp://keyserver.ubuntu.com:80 --recv-keys C5AD17C747E3FE154742B8A70353993F822F73D6
+          echo "deb [signed-by=/usr/share/keyrings/k6-archive-keyring.gpg] https://dl.k6.io/deb stable main" | sudo tee /etc/apt/sources.list.d/k6.list
+          sudo apt-get update
+          sudo apt-get install -y k6
+
+      - name: Run k6 Load Test
+        run: |
+          k6 run \
+            --env TARGET_URL="${{ github.event.inputs.target_url || 'https://api.dhondooto.com' }}" \
+            --env VUS="${{ github.event.inputs.vus || '20' }}" \
+            --env DURATION="${{ github.event.inputs.duration || '1m' }}" \
+            --summary-export=k6-summary.json \
+            tests/load-testing/scenarios/production-read-test.js
         continue-on-error: true
 
       - name: Create Load Test Job Summary
